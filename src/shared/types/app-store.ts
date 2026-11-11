@@ -40,6 +40,7 @@ export type AppStoreState = {
   scraperMessageKey?: string | null
   scraperMessageParams?: Record<string, string | number>
   scraperLastUpdated: string | null
+  windrunSnapshotUpdatedAt: string | null
 
   // Liquipedia Status (separate from Windrun scraper)
   liquipediaStatus: 'idle' | 'running' | 'error'

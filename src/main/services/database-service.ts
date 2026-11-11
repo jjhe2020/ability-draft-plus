@@ -3,6 +3,7 @@ import { drizzle, type SQLJsDatabase } from 'drizzle-orm/sql-js'
 import { SQLiteTable, getTableConfig } from 'drizzle-orm/sqlite-core'
 import * as fs from 'fs'
 import * as path from 'path'
+import { randomUUID } from 'node:crypto'
 import { app } from 'electron'
 import log from 'electron-log/main'
 
@@ -47,6 +48,11 @@ import {
 } from '@core/database/repositories/player-stats-repository'
 import { DB_FILE_NAME } from '@shared/constants/database'
 import { DEFAULT_SETTINGS } from '@shared/constants/defaults'
+import {
+  importWindrunSnapshot as applyWindrunSnapshot,
+  type SnapshotImportSource,
+  type WindrunSnapshot,
+} from '@core/scraper/windrun-snapshot-import'
 
 const logger = log.scope('database')
 
@@ -64,6 +70,10 @@ export interface DatabaseService {
   getDbPath(): string
   isFirstRun(): boolean
   reload(data: Uint8Array): void
+  importWindrunSnapshot(
+    snapshot: WindrunSnapshot,
+    source: SnapshotImportSource,
+  ): { abilities: number; heroes: number }
 }
 
 export function createDatabaseService(): DatabaseService {
@@ -195,6 +205,82 @@ export function createDatabaseService(): DatabaseService {
     logger.info('Database reloaded from new data')
   }
 
+  function getBundledAbilityNames(snapshot: WindrunSnapshot): Map<number, string> {
+    const knownIds = new Set(
+      sqliteDb.exec('SELECT windrun_id FROM Abilities WHERE windrun_id IS NOT NULL')[0]
+        ?.values.map(([id]) => id),
+    )
+    const bundledPath = getBundledDbPath()
+    const names = new Map<number, string>()
+    if (
+      !snapshot.stats.some(({ abilityId }) => abilityId > 0 && !knownIds.has(abilityId)) ||
+      !fs.existsSync(bundledPath)
+    ) {
+      return names
+    }
+
+    // Older releases stored the internal names but did not populate Windrun IDs.
+    const bundledDb = new SQL.Database(fs.readFileSync(bundledPath))
+    try {
+      const result = bundledDb.exec('SELECT windrun_id, name FROM Abilities')[0]
+      for (const [id, name] of result?.values ?? []) {
+        if (typeof id === 'number' && typeof name === 'string') names.set(id, name)
+      }
+    } finally {
+      bundledDb.close()
+    }
+    return names
+  }
+
+  function importWindrunSnapshot(
+    snapshot: WindrunSnapshot,
+    source: SnapshotImportSource,
+  ): { abilities: number; heroes: number } {
+    // Stage the changes so a failed write leaves the live database and file intact.
+    const foreignKeysEnabled = sqliteDb.exec('PRAGMA foreign_keys')[0]?.values[0]?.[0] === 1
+    const original = sqliteDb.export()
+    // sql.js reopens the connection during export and resets its PRAGMAs.
+    if (foreignKeysEnabled) sqliteDb.run('PRAGMA foreign_keys = ON;')
+    const candidate = new SQL.Database(original)
+    const temporaryPath = `${dbPath}.windrun-import-${randomUUID()}.tmp`
+    let temporaryCreated = false
+    try {
+      const { abilities, heroes } = applyWindrunSnapshot(
+        candidate,
+        snapshot,
+        source,
+        getBundledAbilityNames(snapshot),
+      )
+      const data = candidate.export()
+      candidate.run('PRAGMA foreign_keys = ON;')
+      const file = fs.openSync(temporaryPath, 'wx')
+      temporaryCreated = true
+      try {
+        fs.writeFileSync(file, data)
+      } finally {
+        fs.closeSync(file)
+      }
+      fs.renameSync(temporaryPath, dbPath)
+      temporaryCreated = false
+
+      const previous = sqliteDb
+      sqliteDb = candidate
+      drizzleDb = drizzle(sqliteDb)
+      initRepositories()
+      previous.close()
+      return { abilities, heroes }
+    } finally {
+      if (candidate !== sqliteDb) candidate.close()
+      if (temporaryCreated) {
+        try {
+          fs.unlinkSync(temporaryPath)
+        } catch (error) {
+          logger.warn('Could not remove temporary Windrun import file', { error })
+        }
+      }
+    }
+  }
+
   return {
     initialize,
     getDb: () => drizzleDb,
@@ -221,6 +307,7 @@ export function createDatabaseService(): DatabaseService {
     getDbPath: () => dbPath,
     isFirstRun: () => firstRun,
     reload,
+    importWindrunSnapshot,
   }
 }
 

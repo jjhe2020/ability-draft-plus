@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Monitor, Brain, Download, RefreshCw, FileJson, Loader2 } from 'lucide-react'
+import { Monitor, Brain, RefreshCw, FileJson, Loader2 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { WindrunImportButton } from '@/components/data/windrun-import-button'
 import { useAppStore } from '@/hooks/use-app-store'
 import { BackgroundSessionControls } from '@/components/streaming/background-session-controls'
 
 export function QuickActions() {
   const { t } = useTranslation('dashboard')
+  const { t: tData } = useTranslation('data')
   const overlayActive = useAppStore((s) => s.overlayActive)
   const mlStatus = useAppStore((s) => s.mlStatus)
   const mlModelGaps = useAppStore((s) => s.mlModelGaps)
   const scraperStatus = useAppStore((s) => s.scraperStatus)
+  const scraperMessage = useAppStore((s) => s.scraperMessage)
+  const scraperMessageKey = useAppStore((s) => s.scraperMessageKey)
+  const scraperMessageParams = useAppStore((s) => s.scraperMessageParams)
   const updateStatus = useAppStore((s) => s.updateStatus)
   const updateVersion = useAppStore((s) => s.updateVersion)
   const [activating, setActivating] = useState(false)
@@ -21,7 +26,7 @@ export function QuickActions() {
   // "You're up to date" only makes sense right after a check THIS user initiated
   const [checkRequested, setCheckRequested] = useState(false)
   const [updateMessage, setUpdateMessage] = useState<string | null>(null)
-  const scraping = scraperStatus === 'running'
+  const importMessageKey = scraperMessageKey?.startsWith('scraping.import.') ? scraperMessageKey : null
   const checking = updateStatus === 'checking'
 
   useEffect(() => {
@@ -97,19 +102,7 @@ export function QuickActions() {
               {t('quickActions.retryMl')}
             </Button>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={scraping}
-            onClick={() => window.electronApi.send('scraper:start')}
-          >
-            {scraping ? (
-              <Loader2 className="h-4 w-4 mr-1 animate-spin" aria-hidden="true" />
-            ) : (
-              <Download className="h-4 w-4 mr-1" aria-hidden="true" />
-            )}
-            {scraping ? t('quickActions.updatingData') : t('quickActions.updateData')}
-          </Button>
+          <WindrunImportButton variant="outline" />
           <Button
             variant="outline"
             size="sm"
@@ -130,6 +123,20 @@ export function QuickActions() {
             </Button>
           )}
         </div>
+        {importMessageKey && scraperMessage && (
+          <div
+            className={`text-sm ${scraperStatus === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}
+            role="status"
+          >
+            <p>{tData(importMessageKey, { ...scraperMessageParams, defaultValue: scraperMessage })}</p>
+            {scraperStatus === 'error' && (
+              <details>
+                <summary>{tData('scraping.progress.details')}</summary>
+                {scraperMessage}
+              </details>
+            )}
+          </div>
+        )}
         {/* A background session's overlay is never shown: reset / end it here */}
         <BackgroundSessionControls />
         {error && (

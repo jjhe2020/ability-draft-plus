@@ -67,10 +67,19 @@
   },
   "scraping": {
     "title": "Data",
-    "description": "Kunin ang pinakabagong ability draft statistics mula sa Windrun.io.",
-    "updateButton": "I-update ang Windrun Data",
+    "description": "Pumili ng JSON file na na-download mula sa Windrun para i-update ang pangkalahatang stats ng mga ability at hero.",
+    "updateButton": "I-update ang Windrun data online",
     "running": "Nag-a-update...",
-    "lastUpdated": "Huling update:",
+    "lastUpdated": "Huling online update · {{date}}",
+    "import": {
+      "button": "Mag-import ng Windrun JSON",
+      "dialogTitle": "Pumili ng Windrun JSON file",
+      "running": "Ini-import ang Windrun JSON…",
+      "done": "Na-update ang pangkalahatang stats ng {{abilities}} ability at {{heroes}} hero.",
+      "failed": "Hindi na-import ang Windrun JSON.",
+      "requestFailed": "Hindi masimulan ang pag-import ng JSON. Subukan ulit.",
+      "sourceUpdatedAt": "Oras ng pag-update ng na-import na data · {{date}}"
+    },
     "never": "Hindi pa kailanman",
     "liquipedia": {
       "title": "Liquipedia Enrichment",

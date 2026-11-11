@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { existsSync, mkdirSync, mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmdirSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import initSqlJs from 'sql.js'
@@ -25,9 +33,10 @@ import {
   type DatabaseService,
 } from '../../../../src/main/services/database-service'
 import { SCHEMA_SQL } from '../../../../src/core/database/schema'
+import type { WindrunSnapshot } from '../../../../src/core/scraper/windrun-snapshot-import'
 import { DB_FILE_NAME } from '../../../../src/shared/constants/database'
 
-describe('DatabaseService.reload', () => {
+describe('DatabaseService', () => {
   let service: DatabaseService
 
   beforeEach(async () => {
@@ -134,5 +143,85 @@ describe('DatabaseService.reload', () => {
     })
     expect(service.metadata.getSettings().abilityPriority.mode).toBe('custom')
     expect(service.playerStats.getAbilityStatsByName().size).toBe(0)
+  })
+
+  it('imports and saves Windrun statistics for an older database using bundled ability IDs', async () => {
+    const resources = join(paths.directory, 'resources')
+    mkdirSync(resources)
+    const seedPath = join(resources, DB_FILE_NAME)
+    const SQL = await initSqlJs()
+    const seed = new SQL.Database()
+    seed.run(SCHEMA_SQL)
+    seed.run("INSERT INTO Abilities (name, windrun_id) VALUES ('ursa_fury_swipes', 5359)")
+    const seedBytes = Buffer.from(seed.export())
+    writeFileSync(seedPath, seedBytes)
+    seed.close()
+
+    try {
+      const oldDatabase = new SQL.Database()
+      oldDatabase.run(SCHEMA_SQL)
+      oldDatabase.run('ALTER TABLE Abilities DROP COLUMN windrun_id')
+      oldDatabase.run(`INSERT INTO Heroes (name, windrun_id, winrate) VALUES ('ursa', 70, 0.48);
+        INSERT INTO Abilities (name, hero_id, winrate, high_skill_winrate)
+        VALUES ('ursa_fury_swipes', 1, 0.52, 0.65);`)
+      service.reload(oldDatabase.export())
+      oldDatabase.close()
+      service.metadata.setSettings({ language: 'en' })
+      service.metadata.setLastScrapeDate('2026-10-01T00:00:00Z')
+
+      const stat = {
+        abilityId: 5359,
+        winrate: 0.55,
+        avgPickPosition: 2.4,
+        pickRate: 0.99,
+        numPicks: 100,
+        wins: 55,
+      }
+      const snapshot: WindrunSnapshot = {
+        stats: [stat, { ...stat, abilityId: -70 }],
+        patches: ['7.41f'],
+        updatedAt: '2026-11-11T11:12:16.563Z',
+      }
+      const source = {
+        filename: 'abilities.json',
+        sha256: 'a'.repeat(64),
+        importedAt: '2026-11-11T12:00:00.000Z',
+      }
+
+      expect(service.importWindrunSnapshot(snapshot, source)).toMatchObject({
+        abilities: 1,
+        heroes: 1,
+      })
+
+      const databasePath = service.getDbPath()
+      const importedBytes = readFileSync(databasePath)
+      service.reload(Uint8Array.from(importedBytes))
+      const getAbility = () =>
+        service.abilities.getDetails(['ursa_fury_swipes']).get('ursa_fury_swipes')
+      expect(getAbility()).toMatchObject({
+        winrate: 0.55,
+        highSkillWinrate: 0.65,
+        pickRate: 2.4,
+        draftFrequency: 0.99,
+      })
+      expect(service.heroes.getById(1)).toMatchObject({ winrate: 0.55 })
+      expect(service.metadata.getSettings().language).toBe('en')
+      expect(service.metadata.getLastScrapeDate()).toBe('2026-10-01T00:00:00Z')
+
+      const unmapped: WindrunSnapshot = {
+        ...snapshot,
+        stats: [
+          { ...stat, winrate: 0.6, wins: 60 },
+          { ...stat, abilityId: 999999 },
+        ],
+      }
+      expect(() => service.importWindrunSnapshot(unmapped, source)).toThrow('999999')
+      expect(getAbility()?.winrate).toBe(0.55)
+      expect(readFileSync(databasePath)).toEqual(importedBytes)
+      expect(readFileSync(seedPath)).toEqual(seedBytes)
+    } finally {
+      unlinkSync(seedPath)
+      rmdirSync(resources)
+    }
   })
 })

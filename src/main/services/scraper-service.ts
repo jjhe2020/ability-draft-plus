@@ -1,6 +1,8 @@
 import { app } from 'electron'
-import { join } from 'path'
+import { createHash } from 'node:crypto'
+import { basename, join } from 'path'
 import { readFileSync } from 'fs'
+import { readFile } from 'node:fs/promises'
 import log from 'electron-log/main'
 import {
   performFullScrape,
@@ -8,6 +10,7 @@ import {
   createWindrunApiClient,
 } from '@core/scraper'
 import type { ScraperDeps, LiquipediaDeps } from '@core/scraper'
+import { validateWindrunSnapshot } from '@core/scraper/windrun-snapshot-import'
 import type { MlModelGaps } from '@core/ml/staleness-detector'
 import type { DatabaseService } from './database-service'
 import type { AppStore } from '../store/app-store'
@@ -24,13 +27,14 @@ import { loadClientTag } from './api-config'
 // Liquipedia enrichment: Dev-mode only (gated by app.isPackaged). Scrapes hero pages from
 // liquipedia.net to fill in ability_order and is_ultimate fields that Windrun doesn't provide.
 //
-// Both operations are fire-and-forget (started via IPC, progress pushed to AppStore).
-// Guards prevent double-runs (isWindrunRunning / isLiquipediaRunning flags).
+// The desktop can also import a Windrun JSON snapshot. Its database swap must not
+// overlap online updates, which hold repository references across network requests.
 
 const logger = log.scope('scraper')
 
 export interface ScraperService {
   startScrape(): void
+  importWindrunSnapshot(filePath: string): Promise<void>
   startLiquipedia(): void
   restorePersistedState(): void
 }
@@ -62,6 +66,7 @@ export function createScraperService(
 ): ScraperService {
   let isWindrunRunning = false
   let isLiquipediaRunning = false
+  let isImportRunning = false
 
   return {
     restorePersistedState() {
@@ -81,11 +86,64 @@ export function createScraperService(
       if (liquipediaDate) {
         appStore.setState({ liquipediaLastUpdated: liquipediaDate })
       }
+
+      const storedSnapshot = dbService.metadata.get('windrun_overall_snapshot')
+      if (storedSnapshot) {
+        try {
+          const updatedAt = JSON.parse(storedSnapshot)?.sourceUpdatedAt
+          if (typeof updatedAt === 'string' && Number.isFinite(Date.parse(updatedAt))) {
+            appStore.setState({ windrunSnapshotUpdatedAt: updatedAt })
+          }
+        } catch {
+          logger.warn('Could not parse persisted Windrun snapshot metadata')
+        }
+      }
+    },
+
+    async importWindrunSnapshot(filePath) {
+      if (isWindrunRunning || isLiquipediaRunning || isImportRunning) {
+        throw new Error('A data update is already in progress')
+      }
+      isImportRunning = true
+      appStore.setState({
+        scraperStatus: 'running',
+        scraperMessage: 'Importing Windrun JSON…',
+        scraperMessageKey: 'scraping.import.running',
+        scraperMessageParams: {},
+      })
+      try {
+        const bytes = await readFile(filePath)
+        const snapshot = validateWindrunSnapshot(
+          JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, '')),
+        )
+        const { abilities, heroes } = dbService.importWindrunSnapshot(snapshot, {
+          filename: basename(filePath),
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+          importedAt: new Date().toISOString(),
+        })
+        appStore.setState({
+          scraperStatus: 'idle',
+          scraperMessage: `Imported ${abilities} abilities and ${heroes} heroes`,
+          scraperMessageKey: 'scraping.import.done',
+          scraperMessageParams: { abilities, heroes },
+          windrunSnapshotUpdatedAt: snapshot.updatedAt,
+        })
+      } catch (error) {
+        logger.error('Windrun JSON import failed', { error })
+        appStore.setState({
+          scraperStatus: 'error',
+          scraperMessage: error instanceof Error ? error.message : String(error),
+          scraperMessageKey: 'scraping.import.failed',
+          scraperMessageParams: {},
+        })
+      } finally {
+        isImportRunning = false
+      }
     },
 
     startScrape() {
-      if (isWindrunRunning) {
-        logger.warn('Scrape already in progress, ignoring request')
+      if (isWindrunRunning || isImportRunning) {
+        logger.warn('Windrun update already in progress, ignoring request')
         return
       }
 
@@ -173,6 +231,11 @@ export function createScraperService(
     startLiquipedia() {
       if (app.isPackaged) {
         logger.warn('Liquipedia enrichment is only available in dev mode')
+        return
+      }
+
+      if (isImportRunning) {
+        logger.warn('Windrun import already in progress, ignoring Liquipedia request')
         return
       }
 

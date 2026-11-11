@@ -1,5 +1,13 @@
 # 从 Windrun JSON 刷新客户端数据
 
+1. 在浏览器中下载 Windrun 的 `abilities.json`。文件可保存在任意文件夹，例如 `D:\Downloads`。
+2. 打开 Ability Draft Plus，在仪表盘或数据页面点击「导入 Windrun JSON」。选择器默认打开 Windows 的下载文件夹。
+3. 选择文件并点击「打开」。程序会校验并更新当前客户端数据库，随后显示导入的技能与英雄数量。数据页面会显示 JSON 内的 Windrun 更新时间。
+
+较旧版本的客户端数据库可用随程序附带的技能名称和 ID 完成匹配。若文件包含本地数据库没有的技能或英雄，导入会失败，现有数据会保留。
+
+## 命令行导入
+
 关闭 Ability Draft Plus 客户端后，在项目根目录运行：
 
 ```powershell

@@ -67,10 +67,19 @@
   },
   "scraping": {
     "title": "数据",
-    "description": "从 Windrun.io 获取最新的技能征召统计数据。",
-    "updateButton": "更新 Windrun 数据",
+    "description": "选择从 Windrun 下载的 JSON 文件，更新技能和英雄的整体统计。",
+    "updateButton": "在线更新 Windrun 数据",
     "running": "正在更新...",
-    "lastUpdated": "上次更新：",
+    "lastUpdated": "上次在线更新 · {{date}}",
+    "import": {
+      "button": "导入 Windrun JSON",
+      "dialogTitle": "选择 Windrun JSON 文件",
+      "running": "正在导入 Windrun JSON…",
+      "done": "已更新 {{abilities}} 个技能和 {{heroes}} 个英雄的整体统计。",
+      "failed": "无法导入 Windrun JSON。",
+      "requestFailed": "无法启动 JSON 导入，请重试。",
+      "sourceUpdatedAt": "导入文件的数据时间 · {{date}}"
+    },
     "never": "从未",
     "liquipedia": {
       "title": "Liquipedia 数据补充",

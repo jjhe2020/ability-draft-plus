@@ -67,10 +67,19 @@
   },
   "scraping": {
     "title": "Data",
-    "description": "Hae uusimmat Ability Draft -tilastot Windrun.io:sta.",
-    "updateButton": "Päivitä Windrun-data",
+    "description": "Päivitä kykyjen ja sankarien kokonaistilastot valitsemalla Windrunista ladattu JSON-tiedosto.",
+    "updateButton": "Päivitä Windrun-data verkosta",
     "running": "Päivitetään...",
-    "lastUpdated": "Viimeksi päivitetty:",
+    "lastUpdated": "Viimeisin päivitys verkosta · {{date}}",
+    "import": {
+      "button": "Tuo Windrun-JSON",
+      "dialogTitle": "Valitse Windrunin JSON-tiedosto",
+      "running": "Tuodaan Windrun-JSON-tiedostoa…",
+      "done": "Päivitettiin {{abilities}} kyvyn ja {{heroes}} sankarin kokonaistilastot.",
+      "failed": "Windrun-JSON-tiedoston tuonti epäonnistui.",
+      "requestFailed": "JSON-tiedoston tuontia ei voitu aloittaa. Yritä uudelleen.",
+      "sourceUpdatedAt": "Tuotujen tietojen päivitysaika · {{date}}"
+    },
     "never": "Ei koskaan",
     "liquipedia": {
       "title": "Liquipedia-täydennys",

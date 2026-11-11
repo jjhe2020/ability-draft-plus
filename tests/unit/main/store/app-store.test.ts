@@ -24,6 +24,7 @@ describe('createAppStore', () => {
       scraperStatus: 'idle',
       scraperMessage: null,
       scraperLastUpdated: null,
+      windrunSnapshotUpdatedAt: null,
       liquipediaStatus: 'idle',
       liquipediaMessage: null,
       liquipediaLastUpdated: null,

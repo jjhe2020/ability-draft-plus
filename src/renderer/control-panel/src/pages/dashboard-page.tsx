@@ -33,6 +33,12 @@ export function DashboardPage() {
   const activeResolution = useAppStore((s) => s.activeResolution)
   const activeResolutionSource = useAppStore((s) => s.activeResolutionSource)
   const scraperLastUpdated = useAppStore((s) => s.scraperLastUpdated)
+  const windrunSnapshotUpdatedAt = useAppStore((s) => s.windrunSnapshotUpdatedAt)
+  const dataLastUpdated =
+    windrunSnapshotUpdatedAt &&
+    (!scraperLastUpdated || Date.parse(windrunSnapshotUpdatedAt) > Date.parse(scraperLastUpdated))
+      ? windrunSnapshotUpdatedAt
+      : scraperLastUpdated
 
   const overlayValue = overlayActive && activeResolution
     ? `${tc('status.active')} · ${activeResolution}`
@@ -77,11 +83,11 @@ export function DashboardPage() {
           icon={Calendar}
           label={t('statusCards.dataFreshness')}
           value={
-            scraperLastUpdated
-              ? new Date(scraperLastUpdated).toLocaleDateString()
+            dataLastUpdated
+              ? new Date(dataLastUpdated).toLocaleDateString()
               : t('statusCards.neverUpdated')
           }
-          color={scraperLastUpdated ? 'green' : 'yellow'}
+          color={dataLastUpdated ? 'green' : 'yellow'}
         />
       </div>
 

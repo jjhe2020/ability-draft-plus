@@ -78,6 +78,7 @@ export interface IpcInvokeMap {
   'app:getVersion': { request: void; response: string }
   'app:getSystemInfo': { request: void; response: SystemDisplayInfo }
   'app:isPackaged': { request: void; response: boolean }
+  'scraper:importWindrun': { request: { title: string }; response: void }
   'theme:get': { request: void; response: { shouldUseDarkColors: boolean } }
   'backup:create': {
     request: void

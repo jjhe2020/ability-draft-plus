@@ -67,10 +67,19 @@
   },
   "scraping": {
     "title": "Дані",
-    "description": "Завантаження останньої статистики Ability Draft з Windrun.io.",
-    "updateButton": "Оновити дані Windrun",
+    "description": "Виберіть файл JSON, завантажений з Windrun, щоб оновити загальну статистику здібностей і героїв.",
+    "updateButton": "Оновити дані Windrun онлайн",
     "running": "Оновлення...",
-    "lastUpdated": "Останнє оновлення:",
+    "lastUpdated": "Останнє онлайн-оновлення · {{date}}",
+    "import": {
+      "button": "Імпортувати JSON з Windrun",
+      "dialogTitle": "Виберіть файл JSON з Windrun",
+      "running": "Імпортуємо JSON з Windrun…",
+      "done": "Оновлено загальну статистику. Здібності — {{abilities}}, герої — {{heroes}}.",
+      "failed": "Не вдалося імпортувати JSON з Windrun.",
+      "requestFailed": "Не вдалося розпочати імпорт JSON. Спробуйте ще раз.",
+      "sourceUpdatedAt": "Час оновлення імпортованих даних · {{date}}"
+    },
     "never": "Ніколи",
     "liquipedia": {
       "title": "Збагачення з Liquipedia",

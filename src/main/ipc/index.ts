@@ -396,7 +396,7 @@ export function registerIpcHandlers(
   registerDraftHandlers(draftStore, windowManager)
 
   // Scraper domain
-  registerScraperHandlers(scraperService)
+  registerScraperHandlers(scraperService, windowManager)
 
   // Streamer view domain
   registerStreamHandlers(streamService, dbService, iconCache, gsiCfgService, windowManager)

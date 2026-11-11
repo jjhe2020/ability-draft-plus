@@ -4,6 +4,7 @@ import { Download, AlertCircle, CheckCircle2, Loader2, BookOpen, AlertTriangle }
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { MlPipelineCard } from '@/components/data/ml-pipeline-card'
+import { WindrunImportButton } from '@/components/data/windrun-import-button'
 import { useAppStore } from '@/hooks/use-app-store'
 
 export function ScrapingPage() {
@@ -13,6 +14,7 @@ export function ScrapingPage() {
   const scraperMessageKey = useAppStore((s) => s.scraperMessageKey)
   const scraperMessageParams = useAppStore((s) => s.scraperMessageParams)
   const scraperLastUpdated = useAppStore((s) => s.scraperLastUpdated)
+  const windrunSnapshotUpdatedAt = useAppStore((s) => s.windrunSnapshotUpdatedAt)
   const liquipediaStatus = useAppStore((s) => s.liquipediaStatus)
   const liquipediaMessage = useAppStore((s) => s.liquipediaMessage)
   const liquipediaMessageKey = useAppStore((s) => s.liquipediaMessageKey)
@@ -28,6 +30,8 @@ export function ScrapingPage() {
   }, [])
 
   const isWindrunRunning = scraperStatus === 'running'
+  const isImportRunning = isWindrunRunning && scraperMessageKey === 'scraping.import.running'
+  const isOnlineUpdateRunning = isWindrunRunning && !isImportRunning
   const isWindrunError = scraperStatus === 'error'
   const isLiquipediaRunning = liquipediaStatus === 'running'
   const isLiquipediaError = liquipediaStatus === 'error'
@@ -44,22 +48,27 @@ export function ScrapingPage() {
           <CardDescription>{t('scraping.description')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button
-            onClick={() => window.electronApi.send('scraper:start')}
-            disabled={isWindrunRunning}
-            size="sm"
-          >
-            {isWindrunRunning ? (
-              <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-            ) : (
-              <Download className="h-4 w-4 mr-1" />
-            )}
-            {isWindrunRunning ? t('scraping.running') : t('scraping.updateButton')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <WindrunImportButton />
+            <Button
+              onClick={() => window.electronApi.send('scraper:start')}
+              disabled={isWindrunRunning}
+              size="sm"
+              variant="outline"
+            >
+              {isOnlineUpdateRunning ? (
+                <Loader2 className="h-4 w-4 mr-1 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4 mr-1" aria-hidden="true" />
+              )}
+              {isOnlineUpdateRunning ? t('scraping.running') : t('scraping.updateButton')}
+            </Button>
+          </div>
 
           {scraperMessage && (
             <div
               className={`flex items-start gap-2 text-sm ${isWindrunError ? 'text-destructive' : 'text-muted-foreground'}`}
+              role="status"
             >
               {isWindrunError ? (
                 <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
@@ -87,12 +96,22 @@ export function ScrapingPage() {
             </div>
           )}
 
-          <p className="text-sm text-muted-foreground">
-            {t('scraping.lastUpdated')}{' '}
-            {scraperLastUpdated
-              ? new Date(scraperLastUpdated).toLocaleString(i18n.language)
-              : t('scraping.never')}
-          </p>
+          <div className="space-y-1 text-sm text-muted-foreground">
+            {windrunSnapshotUpdatedAt && (
+              <p>
+                {t('scraping.import.sourceUpdatedAt', {
+                  date: new Date(windrunSnapshotUpdatedAt).toLocaleString(i18n.language),
+                })}
+              </p>
+            )}
+            <p>
+              {t('scraping.lastUpdated', {
+                date: scraperLastUpdated
+                  ? new Date(scraperLastUpdated).toLocaleString(i18n.language)
+                  : t('scraping.never'),
+              })}
+            </p>
+          </div>
         </CardContent>
       </Card>
 
@@ -114,7 +133,7 @@ export function ScrapingPage() {
 
             <Button
               onClick={() => window.electronApi.send('scraper:startLiquipedia')}
-              disabled={isLiquipediaRunning}
+              disabled={isLiquipediaRunning || isImportRunning}
               size="sm"
               variant="outline"
             >

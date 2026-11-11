@@ -67,10 +67,19 @@
   },
   "scraping": {
     "title": "Datos",
-    "description": "Descarga las últimas estadísticas de Ability Draft desde Windrun.io.",
-    "updateButton": "Actualizar datos de Windrun",
+    "description": "Selecciona un archivo JSON descargado de Windrun para actualizar las estadísticas generales de habilidades y héroes.",
+    "updateButton": "Actualizar datos de Windrun en línea",
     "running": "Actualizando...",
-    "lastUpdated": "Última actualización:",
+    "lastUpdated": "Última actualización en línea · {{date}}",
+    "import": {
+      "button": "Importar JSON de Windrun",
+      "dialogTitle": "Selecciona un archivo JSON de Windrun",
+      "running": "Importando JSON de Windrun…",
+      "done": "Se actualizaron las estadísticas generales de {{abilities}} habilidades y {{heroes}} héroes.",
+      "failed": "No se pudo importar el JSON de Windrun.",
+      "requestFailed": "No se pudo iniciar la importación del JSON. Inténtalo de nuevo.",
+      "sourceUpdatedAt": "Fecha de actualización de los datos importados · {{date}}"
+    },
     "never": "Nunca",
     "liquipedia": {
       "title": "Enriquecimiento de Liquipedia",
