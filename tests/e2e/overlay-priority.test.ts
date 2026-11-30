@@ -272,7 +272,7 @@ test('overlay shows full match GGXGG distributions and numbers without hovering'
       "  const store = createStore(() => ({ language: 'zh-CN', overlayOpacity: 1, overlayAnchor: 'right', activeResolution: '1920x1080', activeResolutionSource: 'preset' }));",
       '  globalThis.overlayPriorityTestStore = store;',
       '  const bridge = createZustandBridge(store, { handlers: {} });',
-      `  const win = new BrowserWindow({ show: false, width: 1920, height: 1080, useContentSize: true, frame: false, webPreferences: { preload: ${JSON.stringify(resolve('out/preload/overlay.js'))}, contextIsolation: true, sandbox: false, nodeIntegration: false, backgroundThrottling: false } });`,
+      `  const win = new BrowserWindow({ show: false, width: 1024, height: 768, useContentSize: true, frame: false, webPreferences: { preload: ${JSON.stringify(resolve('out/preload/overlay.js'))}, contextIsolation: true, sandbox: false, nodeIntegration: false, backgroundThrottling: false } });`,
       '  bridge.subscribe([win]);',
       `  await win.loadFile(${JSON.stringify(resolve('out/renderer/overlay/index.html'))});`,
       '});',
@@ -285,6 +285,20 @@ test('overlay shows full match GGXGG distributions and numbers without hovering'
     app = await electron.launch({ args: [entry], env })
     const page = await app.firstWindow()
     await page.waitForLoadState('domcontentloaded')
+    // A Windows runner can clamp native window bounds to its desktop. Match the
+    // renderer's CSS viewport to each fixture even on a smaller physical screen.
+    const cdp = await page.context().newCDPSession(page)
+    const setViewport = async (width: number, height: number): Promise<void> => {
+      await cdp.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: 1,
+        mobile: false,
+      })
+      await expect
+        .poll(() => page.evaluate(() => [innerWidth, innerHeight]))
+        .toEqual([width, height])
+    }
     await expect(page.getByRole('toolbar', { name: '覆盖层控件' })).toBeVisible()
     // A screenshot-only mock game surface makes the transparent overlay inspectable.
     // These backgrounds are deliberately generic and never enter production code.
@@ -315,6 +329,12 @@ test('overlay shows full match GGXGG distributions and numbers without hovering'
         BrowserWindow.getAllWindows()[0].webContents.send('overlay:data', value)
       }, data)
     }
+    await setViewport(1024, 768)
+    await sendPayload(await makePayload('1024x768'))
+    await page.getByLabel('龙破斩', { exact: true }).hover()
+    await expect(page.getByRole('tooltip').getByRole('img', { name: '法系 AOE' })).toHaveText('A')
+    await page.mouse.move(2, 2)
+    await setViewport(1920, 1080)
     await sendPayload(payload)
     await checkHeatmap(page)
     const supply = page.getByRole('table', { name: '本局技能分布' })
@@ -522,9 +542,7 @@ test('overlay shows full match GGXGG distributions and numbers without hovering'
     await expect(page.locator('.pool-priority-panels')).toBeVisible()
 
     // Simulate physical 1920px coordinates on a 150% desktop (1280 CSS pixels).
-    await app.evaluate(({ BrowserWindow }) =>
-      BrowserWindow.getAllWindows()[0].setContentSize(1280, 720),
-    )
+    await setViewport(1280, 720)
     await sendPayload({ ...payload, scaleFactor: 1.5 })
     await checkHeatmap(page)
     await checkBadgeColors(page)
@@ -574,9 +592,7 @@ test('overlay shows full match GGXGG distributions and numbers without hovering'
     await page.screenshot({ path: resolve('test-results/overlay-priority-150-percent.png') })
 
     // Check the actual 1366x768 preset as well as the logical-pixel DPI scenario.
-    await app.evaluate(({ BrowserWindow }) =>
-      BrowserWindow.getAllWindows()[0].setContentSize(1366, 768),
-    )
+    await setViewport(1366, 768)
     const smallPayload = await makePayload('1366x768')
     await sendPayload(smallPayload)
     await checkHeatmap(page)
@@ -598,8 +614,8 @@ test('overlay shows full match GGXGG distributions and numbers without hovering'
 
     // The live 5120x2160 desktop uses 150% DPI and the 3440x1440 auto-scale base.
     // Keep this regression isolated in the hidden test process, away from Dota.
-    await app.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0].setContentSize(3413, 1440)
+    await setViewport(3413, 1440)
+    await app.evaluate(() => {
       const store = (
         globalThis as unknown as {
           overlayPriorityTestStore: {
