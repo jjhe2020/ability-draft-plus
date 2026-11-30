@@ -1,9 +1,21 @@
-import { eq } from 'drizzle-orm'
+import { eq, like } from 'drizzle-orm'
 import type { SQLJsDatabase } from 'drizzle-orm/sql-js'
 import { metadata } from '../schema'
-import type { AppSettings } from '@shared/types'
+import type { AbilityDetail, AppSettings } from '@shared/types'
 import { DEFAULT_SETTINGS } from '@shared/constants/defaults'
 import { validateAbilityPrioritySettings, type PriorityRow } from '@shared/ability-priority'
+import {
+  isPoolCategoryList,
+  POOL_CATEGORIES,
+  type PoolCategory,
+  type PoolTagOverrides,
+} from '@shared/pool-ability-tags'
+import { windrunPoolAppearances } from '../../scraper/windrun-snapshot-import'
+import bundledWindrun from '../../../../sites/ggxgg-ranking/source-data/windrun-abilities.json'
+import bundledSource from '../../../../sites/ggxgg-ranking/source-data/windrun-import-info.json'
+
+const bundledAppearances = windrunPoolAppearances(bundledWindrun.data.abilityStats)
+const POOL_TAG_PREFIX = 'pool-tags:'
 
 // @DEV-GUIDE: Key-value store backed by the Metadata table. Used for:
 // - App settings (OP threshold, trap threshold, language) — getSettings/setSettings
@@ -16,6 +28,9 @@ export interface MetadataRepository {
   set(key: string, value: string): void
   getSettings(): AppSettings
   getPriorityPopulation(): PriorityRow[] | null
+  getPoolTagOverrides(): PoolTagOverrides
+  setPoolTags(name: string, categories: readonly PoolCategory[] | null): void
+  getPoolAppearances(abilities: readonly AbilityDetail[]): ReadonlyMap<string, number> | undefined
   setSettings(settings: Partial<AppSettings>): void
   getLastScrapeDate(): string | null
   setLastScrapeDate(date: string): void
@@ -37,6 +52,60 @@ export function createMetadataRepository(db: SQLJsDatabase): MetadataRepository 
   return {
     get,
     set,
+
+    getPoolTagOverrides() {
+      const overrides: PoolTagOverrides = Object.create(null)
+      const rows = db.select().from(metadata).where(like(metadata.key, POOL_TAG_PREFIX + '%')).all()
+      for (const { key, value } of rows) {
+        try {
+          const tags: unknown = JSON.parse(value ?? '')
+          if (isPoolCategoryList(tags)) overrides[key.slice(POOL_TAG_PREFIX.length)] = tags
+        } catch {
+          // Skip damaged entries individually so other saved edits still apply.
+        }
+      }
+      return overrides
+    },
+
+    setPoolTags(name, categories) {
+      const key = POOL_TAG_PREFIX + name
+      if (categories === null) {
+        db.delete(metadata).where(eq(metadata.key, key)).run()
+        return
+      }
+      if (!isPoolCategoryList(categories)) throw new Error('Invalid pool categories')
+      set(key, JSON.stringify(POOL_CATEGORIES.filter((category) => categories.includes(category))))
+    },
+
+    getPoolAppearances(abilities) {
+      try {
+        const stored = get('windrun_pool_appearances')
+        // Existing installations of the bundled snapshot predate this metadata key.
+        let counts: Record<number, unknown> | null
+        if (stored === null) {
+          const snapshot = JSON.parse(get('windrun_overall_snapshot') ?? 'null')
+          if (snapshot?.sourceSha256 !== bundledSource.sourceSha256) return undefined
+          const lastScrape = get('last_successful_scrape_date')
+          if (lastScrape && Date.parse(lastScrape) > Date.parse(snapshot.importedAt)) return undefined
+          counts = bundledAppearances
+        } else {
+          counts = JSON.parse(stored)
+        }
+        if (counts === null || typeof counts !== 'object' || Object.keys(counts).length !== abilities.length) {
+          return undefined
+        }
+        const byName = new Map<string, number>()
+        for (const ability of abilities) {
+          if (!ability.windrunId) return undefined
+          const count = counts[ability.windrunId]
+          if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) return undefined
+          byName.set(ability.name, count)
+        }
+        return byName
+      } catch {
+        return undefined
+      }
+    },
 
     getPriorityPopulation(): PriorityRow[] | null {
       const stored = get('windrun_priority_population')

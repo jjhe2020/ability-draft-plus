@@ -1,4 +1,34 @@
 {
+  "poolScarcity": {
+    "available": "Доступно · {{category}}",
+    "noneAvailable": "Доступные способности не распознаны.",
+    "title": "Запас способностей",
+    "category": "Категория",
+    "total": "Всего",
+    "remaining": "Своб.",
+    "mean": "Сред.",
+    "advice": "Выбор",
+    "source": {
+      "windrun": "Данные Windrun",
+      "theoretical": "Расчёт"
+    },
+    "model": "В общее число входят выбранные способности. Одна способность может входить в несколько категорий. Подсказка появляется при отклонении от среднего минимум на 2 способности и на 30%.",
+    "incomplete": "Осталось распознать {{missing}} ячеек. Значения в столбцах «Всего» и «Своб.» могут вырасти.",
+    "categories": {
+      "physicalCarry": "Физ. керри",
+      "control": "Контроль",
+      "spellAoe": "Маг. урон по области"
+    },
+    "verdict": {
+      "scarce": "Мало · брать раньше",
+      "typical": "Обычно",
+      "abundant": "Много · можно позже",
+      "uncertain": "Неясно",
+      "absent": "Нет в пуле",
+      "allPicked": "Всё выбрано",
+      "noBaseline": "Нет данных"
+    }
+  },
   "poolPriority": {
     "title": "Match GGXGG pick distribution",
     "ultimates": "Match ultimates",

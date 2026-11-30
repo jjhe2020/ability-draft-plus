@@ -1,4 +1,34 @@
 {
+  "poolScarcity": {
+    "available": "Puwedeng piliin · {{category}}",
+    "noneAvailable": "Walang natukoy na skill na puwedeng piliin.",
+    "title": "Dami ng skill",
+    "category": "Uri",
+    "total": "Lahat",
+    "remaining": "Natira",
+    "mean": "Avg.",
+    "advice": "Pagpili",
+    "source": {
+      "windrun": "Datos ng Windrun",
+      "theoretical": "Teoretikal"
+    },
+    "model": "Kasama sa kabuuan ang mga napili na. Maaaring kabilang ang isang skill sa higit sa isang uri. May abiso kung ang agwat ay hindi bababa sa 2 skill at 30% ng average.",
+    "incomplete": "May {{missing}} slot pang hindi tiyak. Maaaring mas mataas ang kabuuan at natitira.",
+    "categories": {
+      "physicalCarry": "Physical carry",
+      "control": "Kontrol",
+      "spellAoe": "Spell AoE"
+    },
+    "verdict": {
+      "scarce": "Kakaunti · unahin",
+      "typical": "Karaniwan",
+      "abundant": "Marami · puwedeng ihuli",
+      "uncertain": "Di pa tiyak",
+      "absent": "Wala sa pool",
+      "allPicked": "Ubos na",
+      "noBaseline": "Walang average"
+    }
+  },
   "poolPriority": {
     "title": "Match GGXGG pick distribution",
     "ultimates": "Match ultimates",

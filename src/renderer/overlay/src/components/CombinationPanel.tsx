@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useMousePassthrough } from '../hooks/use-mouse-passthrough'
 import type { SynergyPairDisplay, HeroSynergyDisplay } from '@shared/types'
+import { TaggedAbilityName } from './AbilityTagMarks'
 
 interface CombinationPanelProps {
   variant: 'op' | 'trap'
@@ -73,9 +74,10 @@ export function CombinationPanel({
           {itemPrefix}
           <span className={combo.inflatedSynergy ? 'combination-panel-inflated' : ''}>
             {combo.inflatedSynergy ? '~' : ''}
-            {combo.ability1DisplayName}
+            <TaggedAbilityName name={combo.ability1Name} displayName={combo.ability1DisplayName} />
           </span>{' '}
-          + <span>{combo.ability2DisplayName}</span> ({formatWr(combo.synergyWinrate)})
+          + <TaggedAbilityName name={combo.ability2Name} displayName={combo.ability2DisplayName} />{' '}
+          ({formatWr(combo.synergyWinrate)})
           {combo.suggestedThird && (
             <span
               className="combination-panel-third"
@@ -83,7 +85,11 @@ export function CombinationPanel({
                 winrate: formatWr(combo.suggestedThird.tripletWinrate),
               })}
             >
-              +{combo.suggestedThird.displayName}
+              +
+              <TaggedAbilityName
+                name={combo.suggestedThird.name}
+                displayName={combo.suggestedThird.displayName}
+              />
             </span>
           )}
         </div>
@@ -96,8 +102,9 @@ export function CombinationPanel({
       {heroSynergies.map((syn, i) => (
         <div key={`h-${i}`} className="combination-panel-item combination-panel-hero-synergy">
           {itemPrefix}
-          <span>{syn.heroDisplayName}</span> + <span>{syn.abilityDisplayName}</span> (
-          {formatWr(syn.synergyWinrate)})
+          <span>{syn.heroDisplayName}</span> +{' '}
+          <TaggedAbilityName displayName={syn.abilityDisplayName} /> ({formatWr(syn.synergyWinrate)}
+          )
         </div>
       ))}
     </div>

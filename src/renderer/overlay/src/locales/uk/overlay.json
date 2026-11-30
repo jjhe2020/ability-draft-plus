@@ -1,4 +1,34 @@
 {
+  "poolScarcity": {
+    "available": "Доступні · {{category}}",
+    "noneAvailable": "Доступних здібностей не розпізнано.",
+    "title": "Запас здібностей",
+    "category": "Категорія",
+    "total": "Усього",
+    "remaining": "Вільні",
+    "mean": "Сер.",
+    "advice": "Вибір",
+    "source": {
+      "windrun": "Дані Windrun",
+      "theoretical": "Розрахунок"
+    },
+    "model": "Загальна кількість враховує вже обрані здібності. Одна здібність може належати до кількох категорій. Підказка з’являється за відхилення від середнього щонайменше на 2 здібності та 30%.",
+    "incomplete": "Залишилося розпізнати {{missing}} комірок. Загальна кількість і кількість вільних здібностей можуть зрости.",
+    "categories": {
+      "physicalCarry": "Фіз. керрі",
+      "control": "Контроль",
+      "spellAoe": "Магія по площі"
+    },
+    "verdict": {
+      "scarce": "Мало · обирай раніше",
+      "typical": "Звичайно",
+      "abundant": "Багато · можна пізніше",
+      "uncertain": "Неясно",
+      "absent": "Немає в пулі",
+      "allPicked": "Усе обрано",
+      "noBaseline": "Немає даних"
+    }
+  },
   "poolPriority": {
     "title": "Match GGXGG pick distribution",
     "ultimates": "Match ultimates",

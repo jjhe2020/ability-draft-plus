@@ -4,10 +4,37 @@ import type { PriorityRow } from '@shared/ability-priority'
 interface SnapshotStat {
   abilityId: number
   numPicks: number
+  ignored?: number
   avgPickPosition: number
   wins: number
   winrate: number
   pickRate: number
+}
+
+/** Each complete draft offers 48 abilities and 12 models. The second total
+ * independently checks that partial exports are not treated as whole games. */
+export function windrunPoolAppearances(
+  stats: readonly Pick<SnapshotStat, 'abilityId' | 'numPicks' | 'ignored'>[],
+): Record<number, number> | null {
+  const counts: Record<number, number> = {}
+  let abilitySlots = 0
+  let modelSlots = 0
+  for (const { abilityId, numPicks, ignored } of stats) {
+    if (
+      !Number.isSafeInteger(numPicks) || numPicks < 0 ||
+      ignored === undefined || !Number.isSafeInteger(ignored) || ignored < 0
+    ) return null
+    const offered = numPicks + ignored
+    if (abilityId > 0) {
+      counts[abilityId] = offered
+      abilitySlots += offered
+    } else if (abilityId < 0) {
+      modelSlots += offered
+    }
+  }
+  return abilitySlots > 0 && abilitySlots % 48 === 0 && abilitySlots === 4 * modelSlots
+    ? counts
+    : null
 }
 
 export interface WindrunSnapshot {
@@ -160,6 +187,7 @@ export function importWindrunSnapshot(
       )
     }
     setMetadata('windrun_priority_population', JSON.stringify(population))
+    setMetadata('windrun_pool_appearances', JSON.stringify(windrunPoolAppearances(snapshot.stats)))
     setMetadata(
       'windrun_overall_snapshot',
       JSON.stringify({

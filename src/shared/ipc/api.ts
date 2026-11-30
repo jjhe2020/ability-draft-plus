@@ -13,6 +13,7 @@ import type { StreamServerStatusInfo } from '../types/stream'
 import type { TwitchLinkInfo } from '../types/twitch'
 import type { CalibrationAnchors, ValidationResult } from '@core/resolution/types'
 import type { MlModelGaps } from '@core/ml/staleness-detector'
+import type { PoolCategory, PoolTagOverrides } from '../pool-ability-tags'
 
 // @DEV-GUIDE: Type definitions for ALL IPC channels. Three maps define the contract:
 // - IpcInvokeMap: Request/response (renderer awaits result). E.g., hero:getAll -> Hero[]
@@ -40,6 +41,11 @@ export interface IpcInvokeMap {
   'hero:getById': { request: { id: number }; response: Hero | null }
   'ability:getDetails': { request: { names: string[] }; response: AbilityDetail[] }
   'ability:getAll': { request: void; response: AbilityDetail[] }
+  'ability:getPoolTagOverrides': { request: void; response: PoolTagOverrides }
+  'ability:setPoolTags': {
+    request: { name: string; categories: PoolCategory[] | null }
+    response: PoolTagOverrides
+  }
   'ability:getPriorityPopulation': {
     request: void
     response: import('../ability-priority').PriorityRow[] | null

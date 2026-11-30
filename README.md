@@ -7,7 +7,7 @@
 - 在本仓库的 [Releases](https://github.com/jjhe2020/ability-draft-plus/releases) 下载 Windows x64 分享 ZIP，解压后双击 `AbilityDraftPlus-Portable-版本-x64.exe`；也可下载 `AbilityDraftPlus-Setup-版本-x64.exe` 安装。
 - ZIP 包含免安装程序、中文使用说明和许可证；Release 另附安装器、独立免安装程序及 SHA-256 校验文件。无需安装 Node.js。
 - 已附带统计数据、识别模型和常用分辨率布局。默认简体中文，支持单技能选位公式及 ggxgg 系数。
-- 仓库及 Release 为私有。朋友没有仓库权限时，可直接转发 ZIP 或 EXE。此分发版默认关闭应用内自动更新，收到新版安装文件后退出旧版再安装或启动。
+- 下载页公开，可直接把 Release 链接发给朋友。中文分享版默认关闭应用内自动更新，升级时退出旧版，再运行新版安装器或免安装程序。
 - 每次推送到 `main`，GitHub Actions 会自动执行检查、测试、Windows 打包和应用启动验证；全部通过后自动生成新版 Release。首次使用 `package.json` 的版本，之后递增已发布版本的 patch；同一提交重跑复用原版本。详情见 [发布说明](docs/RELEASING.md)。
 
 本地一键制作分享包：`npm ci` 后执行 `npm run package:release`，成品在 `dist/share/`。排行榜网页及本地图标也保存在 `sites/ggxgg-ranking/`。
@@ -62,7 +62,7 @@ AI-powered overlay for Dota 2's Ability Draft mode. Scans the draft board using 
 
 ### From Release (Recommended)
 
-1. Download the latest installer from [Releases](https://github.com/jjhe2020/ability-draft-plus/releases) (requires repository access)
+1. Download the latest Windows installer from the [public Releases page](https://github.com/jjhe2020/ability-draft-plus/releases).
 2. Run the installer -- choose your install directory
 3. Launch **Dota 2 Ability Draft Plus** from the Start Menu or Desktop shortcut
 
@@ -80,6 +80,10 @@ npm run dev
 ### 中文界面与自定义选位
 
 默认简体中文界面及技能名称。先更新 Windrun 数据，再到“设置 → 单技能选位规则”编辑 ggxgg 系数或完整公式；公式选位越低越强，保存后重新扫描生效。参见 [中文使用说明](docs/CHINESE_CUSTOM_PRIORITY.md)。
+
+首次扫描后，看悬浮窗的「本局技能分布」就能判断该抢什么。比如本局只有 3 个控制，内置 7.41f 样本的控制场均是 12.5 个，面板会提示「偏少，优先抢」。点开「控制」可以查看还剩哪些技能。
+
+选技格子和技能名称旁用 **后 / 控 / A** 标记物理后期、控制和法系 AOE。一项技能可以带多个标记。在控制面板的「技能」页可修改每个技能的分类，也可以恢复默认。按 `Ctrl+Shift+R` 重扫，本局统计、场均和标记都会采用你的分类。[分类口径与场均算法](docs/CHINESE_CUSTOM_PRIORITY.md#本局技能分布)
 
 ### First Time Setup
 

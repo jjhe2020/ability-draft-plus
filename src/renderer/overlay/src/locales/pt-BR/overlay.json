@@ -1,4 +1,34 @@
 {
+  "poolScarcity": {
+    "available": "Disponíveis · {{category}}",
+    "noneAvailable": "Nenhuma habilidade disponível identificada.",
+    "title": "Oferta de habilidades",
+    "category": "Categoria",
+    "total": "Total",
+    "remaining": "Livres",
+    "mean": "Média",
+    "advice": "Escolha",
+    "source": {
+      "windrun": "Dados do Windrun",
+      "theoretical": "Estimativa teórica"
+    },
+    "model": "O total inclui as habilidades já escolhidas. Cada habilidade pode contar em várias categorias. O alerta exige uma diferença de pelo menos 2 habilidades e 30% da média.",
+    "incomplete": "Há {{missing}} espaços por confirmar. Os totais e as quantidades livres são mínimos.",
+    "categories": {
+      "physicalCarry": "Carry físico",
+      "control": "Controle",
+      "spellAoe": "Magia em área"
+    },
+    "verdict": {
+      "scarce": "Poucas · priorize",
+      "typical": "Normal",
+      "abundant": "Muitas · pode esperar",
+      "uncertain": "Incerto",
+      "absent": "Nenhuma",
+      "allPicked": "Esgotadas",
+      "noBaseline": "Sem média"
+    }
+  },
   "poolPriority": {
     "title": "Match GGXGG pick distribution",
     "ultimates": "Match ultimates",

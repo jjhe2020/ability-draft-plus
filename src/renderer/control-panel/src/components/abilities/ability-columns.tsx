@@ -2,7 +2,11 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { AbilityDetail } from '@shared/types'
+import { Pencil } from 'lucide-react'
+import { getPoolAbilityTags, type PoolTagOverrides } from '@shared/pool-ability-tags'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { PoolTagMark } from './ability-pool-tag-editor'
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header'
 
 // Coerce defensively: v1-era databases stored some numerics as text, and a
@@ -19,7 +23,11 @@ function rate(val: number | null): string {
   return n.toFixed(2)
 }
 
-export function useAbilityColumns(heroMap: Map<number, string>): ColumnDef<AbilityDetail>[] {
+export function useAbilityColumns(
+  heroMap: Map<number, string>,
+  overrides: PoolTagOverrides | null,
+  onEdit: (ability: AbilityDetail) => void,
+): ColumnDef<AbilityDetail>[] {
   const { t } = useTranslation('data')
   return useMemo(
     () => [
@@ -28,6 +36,27 @@ export function useAbilityColumns(heroMap: Map<number, string>): ColumnDef<Abili
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title={t('abilities.columns.name')} />
         ),
+        cell: ({ row: { original: ability } }) => {
+          const label = t('abilities.tags.edit', { name: ability.displayName })
+          return (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="-ml-2 gap-1.5 font-normal"
+              disabled={overrides === null}
+              onClick={() => onEdit(ability)}
+              title={label}
+              aria-label={label}
+            >
+              <span>{ability.displayName}</span>
+              {getPoolAbilityTags(ability.name, overrides ?? undefined)?.map((category) => (
+                <PoolTagMark key={category} category={category} />
+              ))}
+              <Pencil className="size-3 text-muted-foreground" aria-hidden="true" />
+            </Button>
+          )
+        },
         filterFn: 'includesString',
       },
       {
@@ -73,6 +102,6 @@ export function useAbilityColumns(heroMap: Map<number, string>): ColumnDef<Abili
         },
       },
     ],
-    [heroMap, t],
+    [heroMap, overrides, onEdit, t],
   )
 }

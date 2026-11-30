@@ -1,4 +1,34 @@
 {
+  "poolScarcity": {
+    "available": "Vapaana · {{category}}",
+    "noneAvailable": "Vapaita kykyjä ei tunnistettu.",
+    "title": "Kykyvalikoima",
+    "category": "Luokka",
+    "total": "Yht.",
+    "remaining": "Vapaana",
+    "mean": "KA",
+    "advice": "Valinta",
+    "source": {
+      "windrun": "Windrun-tilasto",
+      "theoretical": "Teoreettinen arvio"
+    },
+    "model": "Yhteismäärä sisältää valitut kyvyt. Kyky voi kuulua useaan luokkaan. Vähyydestä tai runsaudesta ilmoitetaan, kun ero on vähintään 2 kykyä ja 30 % keskiarvosta.",
+    "incomplete": "{{missing}} paikkaa on vahvistamatta. Määrät ovat alarajoja.",
+    "categories": {
+      "physicalCarry": "Fyysinen carry",
+      "control": "Kontrolli",
+      "spellAoe": "Aluetaika"
+    },
+    "verdict": {
+      "scarce": "Vähän · valitse pian",
+      "typical": "Tavanomainen",
+      "abundant": "Paljon · voi odottaa",
+      "uncertain": "Epävarma",
+      "absent": "Ei yhtään",
+      "allPicked": "Kaikki valittu",
+      "noBaseline": "Ei keskiarvoa"
+    }
+  },
   "poolPriority": {
     "title": "Match GGXGG pick distribution",
     "ultimates": "Match ultimates",

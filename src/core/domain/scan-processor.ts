@@ -33,6 +33,7 @@ import {
   type ModelStatPercentiles,
 } from './role-scoring'
 import { isInertOnModel, type AbilityTag, type HeroMeta } from './ability-tags'
+import { summarizePoolScarcity } from './pool-scarcity'
 import { identifyHeroModels } from './hero-identification'
 import {
   getAbilitySynergySplit,
@@ -207,6 +208,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     standard = initial.standard
     selectedAbilities = initial.selectedAbilities
     state.selectedAbilitiesCache = [...selectedAbilities]
+    state.knownPicksBySlot = {}
     state.rescanRejectionStreak = 0
 
     // New draft: no model is picked yet. Picked models are written by the
@@ -262,30 +264,27 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       state.rescanRejectionStreak = 0
       state.selectedAbilitiesCache = mergeSelectedSlots(state.selectedAbilitiesCache, scannedSlots)
       selectedAbilities = state.selectedAbilitiesCache
-
-      // Remove every known picked ability from the cached pool (idempotent —
-      // names picked in earlier scans are already gone from the pool)
-      const pickedNames = new Set(selectedAbilities.map((a) => a.name).filter(Boolean) as string[])
-      state.initialPoolAbilitiesCache = {
-        ultimates: state.initialPoolAbilitiesCache.ultimates.filter(
-          (a) => !pickedNames.has(a.name ?? ''),
-        ),
-        standard: state.initialPoolAbilitiesCache.standard.filter(
-          (a) => !pickedNames.has(a.name ?? ''),
-        ),
-      }
     }
 
     ultimates = state.initialPoolAbilitiesCache.ultimates
     standard = state.initialPoolAbilitiesCache.standard
   }
 
+  // Keep the original pool (including successful tile retries). A correction
+  // in a pick box restores the misread ability to its original board position.
+  for (const slot of selectedAbilities) {
+    if (slot.name) state.knownPicksBySlot[slotKey(slot)] = slot.name
+  }
+  const confirmedPicks = new Set(Object.values(state.knownPicksBySlot))
+  const fullPoolNames = [...ultimates, ...standard].map((slot) => slot.name)
+  ultimates = ultimates.filter((slot) => !slot.name || !confirmedPicks.has(slot.name))
+  standard = standard.filter((slot) => !slot.name || !confirmedPicks.has(slot.name))
+
   // --- Phase 2: Collect ability names ---
   const uniquePoolNames = new Set<string>()
   for (const slot of [...ultimates, ...standard]) {
     if (slot.name) uniquePoolNames.add(slot.name)
   }
-
   const pickedAbilityNames = new Set<string>()
   for (const slot of selectedAbilities) {
     if (slot.name) pickedAbilityNames.add(slot.name)
@@ -305,6 +304,8 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
 
   // --- Phase 3: Database lookups ---
   const abilityDetailsMap = deps.abilities.getDetails(Array.from(allRelevantNames))
+  const catalog = deps.abilities.getAll?.() ?? []
+  const poolTagOverrides = deps.settings.getPoolTagOverrides?.()
   const settings = deps.settings.getSettings()
   // The spreadsheet standardizes over ALL Windrun rows, including models.
   // Recompute from the database each scan, so a data refresh or edit takes effect.
@@ -313,10 +314,9 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   if (settings.abilityPriority?.mode === 'custom') {
     formulaPriorities = new Map()
     try {
-      const abilities = deps.abilities.getAll?.() ?? []
       const heroes = deps.heroes.getAll?.() ?? []
       const population = deps.settings.getPriorityPopulation?.() ?? [
-        ...abilities,
+        ...catalog,
         ...heroes.map((hero) => ({ ...hero, name: `hero:${hero.name}` })),
       ]
       const result = calculateAbilityPriorities(population, settings.abilityPriority)
@@ -760,6 +760,14 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // --- Phase 14: Assemble overlay payload ---
   const overlayPayload: OverlayDataPayload = {
     abilityPriorityError,
+    poolTagOverrides,
+    poolScarcity: summarizePoolScarcity(
+      fullPoolNames,
+      confirmedPicks,
+      catalog,
+      deps.settings.getPoolAppearances?.(catalog),
+      poolTagOverrides,
+    ),
     initialSetup: false,
     scanData: {
       ultimates: enrichedUltimates,
@@ -832,6 +840,7 @@ function cloneState(state: DraftSessionState): DraftSessionState {
       ultimates: [...state.initialPoolAbilitiesCache.ultimates],
       standard: [...state.initialPoolAbilitiesCache.standard],
     },
+    knownPicksBySlot: { ...state.knownPicksBySlot },
     identifiedHeroModelsCache: [...state.identifiedHeroModelsCache],
     mySelectedSpotDbId: state.mySelectedSpotDbId,
     mySelectedSpotHeroOrder: state.mySelectedSpotHeroOrder,

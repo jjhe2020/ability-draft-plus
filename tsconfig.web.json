@@ -27,6 +27,7 @@
   "include": [
     "src/renderer/**/*",
     "src/shared/**/*",
-    "src/core/**/*"
+    "src/core/**/*",
+    "sites/ggxgg-ranking/source-data/windrun-*.json"
   ]
 }

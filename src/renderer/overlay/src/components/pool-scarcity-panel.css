@@ -1,0 +1,139 @@
+.pool-scarcity-panel {
+  width: min(296px, calc(100vw - 30px));
+  flex: none;
+  overflow: hidden;
+  background: rgba(25, 21, 32, 0.96);
+  border: 1px solid #55405f;
+  border-radius: 8px;
+  color: #e8e5ed;
+  font-size: 12px;
+}
+
+.pool-scarcity-panel summary {
+  padding: 7px 10px;
+  background: #302738;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pool-scarcity-panel summary::marker {
+  color: #b6a2c7;
+}
+
+.pool-scarcity-panel summary:focus-visible {
+  outline: 2px solid #a2d8bb;
+  outline-offset: -2px;
+}
+
+.pool-scarcity-source {
+  float: right;
+  color: #c4b9cd;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.pool-scarcity-panel table {
+  width: calc(100% - 16px);
+  margin: 3px 8px 5px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.pool-scarcity-panel th,
+.pool-scarcity-panel td {
+  padding: 4px 3px;
+  text-align: right;
+  line-height: 1.3;
+}
+
+.pool-scarcity-panel th:first-child {
+  text-align: left;
+}
+
+.pool-scarcity-panel thead th {
+  color: #c4b9cd;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.pool-scarcity-panel tbody th {
+  font-weight: 500;
+}
+
+.pool-scarcity-category {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pool-scarcity-chevron {
+  color: #b6a2c7;
+}
+
+.pool-scarcity-category[aria-expanded='true'] .pool-scarcity-chevron {
+  transform: rotate(90deg);
+}
+
+.pool-scarcity-category:hover,
+.pool-scarcity-category[aria-expanded='true'] {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pool-scarcity-skills {
+  margin: 0 8px 6px;
+  padding: 6px 3px;
+  border-top: 1px solid #55405f;
+}
+
+.pool-scarcity-skills h3,
+.pool-scarcity-skills p {
+  color: #c4b9cd;
+  font-size: 11px;
+}
+
+.pool-scarcity-skills ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: min(100px, 15vh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  margin-top: 4px;
+  list-style: none;
+}
+
+.pool-scarcity-skills li {
+  max-width: 100%;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #322b3b;
+  overflow-wrap: anywhere;
+}
+
+.pool-scarcity-panel tbody tr {
+  border-top: 1px solid #ffffff18;
+}
+
+.pool-scarcity-advice {
+  color: #bfb5c8;
+}
+
+.pool-scarcity-advice[data-advice='scarce'],
+.pool-scarcity-warning {
+  color: #ffd28b;
+}
+
+.pool-scarcity-advice[data-advice='abundant'] {
+  color: #9cdac7;
+}
+
+.pool-scarcity-warning {
+  padding: 0 10px 7px;
+  font-size: 11px;
+  line-height: 1.35;
+}

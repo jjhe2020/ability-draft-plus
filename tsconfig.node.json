@@ -28,6 +28,7 @@
     "src/core/**/*",
     "src/shared/**/*",
     "src/shared/**/*.json",
+    "sites/ggxgg-ranking/source-data/windrun-*.json",
     "package.json",
     "electron.vite.config.ts"
   ]

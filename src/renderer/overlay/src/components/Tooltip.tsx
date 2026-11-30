@@ -1,6 +1,9 @@
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
+import { POOL_TAG_MARKS } from '@shared/pool-ability-tags'
+import { PoolTagContext } from '../pool-tag-context'
+import { TaggedAbilityName } from './AbilityTagMarks'
 import type {
   EnrichedScanSlot,
   HeroModelDisplay,
@@ -234,6 +237,14 @@ function AbilityTooltipContent({
   slot: EnrichedScanSlot
   t: TFunction<'overlay'>
 }): React.ReactElement {
+  const lookup = useContext(PoolTagContext)
+  // Localized sentences interpolate whole strings, including lists of build partners.
+  const markDisplayName = (displayName: string): string => {
+    const marks = lookup(undefined, displayName)
+      .map((tag) => POOL_TAG_MARKS[tag])
+      .join('')
+    return marks ? `${displayName} [${marks}]` : displayName
+  }
   if (slot.isUnknown) {
     return (
       <>
@@ -265,7 +276,9 @@ function AbilityTooltipContent({
           <div className="tooltip-badge tooltip-badge-top">&#x2605; {t('tooltip.topPick')}</div>
         ))}
 
-      <div className="tooltip-title">{slot.displayName}</div>
+      <div className="tooltip-title">
+        <TaggedAbilityName name={slot.name} displayName={slot.displayName} />
+      </div>
       <div className="tooltip-stat">
         {t('tooltip.winrate', { value: formatWinrate(slot.winrate) })}
       </div>
@@ -299,7 +312,12 @@ function AbilityTooltipContent({
               : slot.unmetRequirement.kind === 'tag'
                 ? 'tooltip.requiresTag'
                 : 'tooltip.requiresAbility',
-            { name: slot.unmetRequirement.displayName },
+            {
+              name:
+                slot.unmetRequirement.kind === 'ability'
+                  ? markDisplayName(slot.unmetRequirement.displayName)
+                  : slot.unmetRequirement.displayName,
+            },
           )}
         </div>
       )}
@@ -315,14 +333,16 @@ function AbilityTooltipContent({
           generic always-on marker note; the point-sink conflict is a warning */}
       {slot.shardStackWith ? (
         <div className="tooltip-stat tooltip-aghs">
-          {t('tooltip.shardStack', { names: slot.shardStackWith.join(', ') })}
+          {t('tooltip.shardStack', { names: slot.shardStackWith.map(markDisplayName).join(', ') })}
         </div>
       ) : (
         slot.goodShard && <div className="tooltip-stat tooltip-aghs">{t('tooltip.goodShard')}</div>
       )}
       {slot.scepterStackWith ? (
         <div className="tooltip-stat tooltip-aghs">
-          {t('tooltip.scepterStack', { names: slot.scepterStackWith.join(', ') })}
+          {t('tooltip.scepterStack', {
+            names: slot.scepterStackWith.map(markDisplayName).join(', '),
+          })}
         </div>
       ) : (
         slot.goodScepter && (
@@ -331,7 +351,9 @@ function AbilityTooltipContent({
       )}
       {slot.pointSinkConflictWith && (
         <div className="tooltip-stat tooltip-inert">
-          {t('tooltip.pointSinkConflict', { names: slot.pointSinkConflictWith.join(', ') })}
+          {t('tooltip.pointSinkConflict', {
+            names: slot.pointSinkConflictWith.map(markDisplayName).join(', '),
+          })}
         </div>
       )}
       {slot.contestedSoon && (slot.isGeneralTopTier || slot.isSynergySuggestionForMySpot) && (
@@ -465,7 +487,12 @@ function HeroSynergySection({
           key={i}
           className={`tooltip-combo tooltip-combo-hero${weak ? ' tooltip-combo-weak' : ''}`}
         >
-          - {item[displayField]}{' '}
+          -{' '}
+          {displayField === 'abilityDisplayName' ? (
+            <TaggedAbilityName displayName={item.abilityDisplayName} />
+          ) : (
+            item.heroDisplayName
+          )}{' '}
           <span className={weak ? 'tooltip-combo-weak' : 'tooltip-combo-winrate'}>
             ({formatSynergyWr(item.synergyWinrate)} {t('tooltip.winrateShort')})
           </span>
@@ -482,7 +509,7 @@ function renderAbilitySynergy(
 ): React.ReactElement {
   return (
     <div key={i} className="tooltip-combo">
-      - {item.ability2DisplayName}{' '}
+      - <TaggedAbilityName name={item.ability2Name} displayName={item.ability2DisplayName} />{' '}
       <span className="tooltip-combo-winrate">
         ({formatSynergyWr(item.synergyWinrate)} {winrateLabel})
       </span>
@@ -497,7 +524,7 @@ function renderWeakAbilitySynergy(
 ): React.ReactElement {
   return (
     <div key={i} className="tooltip-combo tooltip-combo-weak">
-      - {item.ability2DisplayName}{' '}
+      - <TaggedAbilityName name={item.ability2Name} displayName={item.ability2DisplayName} />{' '}
       <span className="tooltip-combo-weak">
         ({formatSynergyWr(item.synergyWinrate)} {winrateLabel})
       </span>

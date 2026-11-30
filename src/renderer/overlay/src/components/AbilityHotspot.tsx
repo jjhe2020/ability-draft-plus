@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import type { EnrichedScanSlot } from '@shared/types'
 import { FormulaPriorityBadge } from './FormulaPriorityBadge'
+import { AbilityTagMarks } from './AbilityTagMarks'
 
 interface AbilityHotspotProps {
   slot: EnrichedScanSlot
@@ -29,6 +30,15 @@ export function AbilityHotspot({
   }
 
   let className = 'ability-hotspot'
+  // In compact tiles the numeric priority needs the lower half. A raised
+  // priority or top-right personal marker needs more clearance as well.
+  const raised = slot.goodShard || slot.goodScepter
+  if (
+    slot.coord.height / scaleFactor < (raised ? 50 : 36) ||
+    (slot.isPersonallyDriven && slot.coord.width / scaleFactor < 55)
+  ) {
+    className += ' tags-above'
+  }
 
   if (isSelectedAbility) {
     if (isMySpotHero) {
@@ -59,12 +69,15 @@ export function AbilityHotspot({
       aria-label={slot.displayName}
     >
       {!isSelectedAbility && !slot.isUnknown && slot.name && (
-        <FormulaPriorityBadge
-          priority={slot.formulaPriority}
-          priorityColor={priorityColor}
-          frameWidth={slot.coord.width / scaleFactor}
-          reserveBottomCorners={slot.goodShard || slot.goodScepter}
-        />
+        <>
+          <AbilityTagMarks name={slot.name} />
+          <FormulaPriorityBadge
+            priority={slot.formulaPriority}
+            priorityColor={priorityColor}
+            frameWidth={slot.coord.width / scaleFactor}
+            reserveBottomCorners={slot.goodShard || slot.goodScepter}
+          />
+        </>
       )}
       {/* Corner marker: this slot is recommended because of the linked
           profile's personal stats (composes with any shimmer border) */}

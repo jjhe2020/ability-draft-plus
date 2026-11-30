@@ -40,6 +40,19 @@
     "retrainDispatched": "Workflow dispatched for dataset v{{version}} — check the GitHub Actions tab. A PR with the new model and metrics will open when the gate passes."
   },
   "abilities": {
+    "tags": {
+      "edit": "Edit categories for {{name}}",
+      "description": "Select all categories that apply. These count toward pool totals and averages.",
+      "clear": "Clear categories",
+      "restore": "Restore defaults",
+      "saveError": "Couldn’t save categories. Try again.",
+      "loadError": "Couldn’t load your custom categories.",
+      "categories": {
+        "physicalCarry": "Physical carry",
+        "control": "Control",
+        "spellAoe": "Spell AoE"
+      }
+    },
     "title": "Abilities",
     "columns": {
       "name": "Ability",

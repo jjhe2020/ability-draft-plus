@@ -1,4 +1,34 @@
 {
+  "poolScarcity": {
+    "available": "Available · {{category}}",
+    "noneAvailable": "No available skills identified.",
+    "title": "Skill supply",
+    "category": "Category",
+    "total": "Total",
+    "remaining": "Left",
+    "mean": "Avg.",
+    "advice": "Draft cue",
+    "source": {
+      "windrun": "Windrun data",
+      "theoretical": "Theoretical"
+    },
+    "model": "Totals include drafted skills. A skill may count in multiple categories. Low and high alerts require a difference of at least 2 skills and 30% of the mean.",
+    "incomplete": "{{missing}} unresolved slots. Total and left are lower bounds.",
+    "categories": {
+      "physicalCarry": "Physical carry",
+      "control": "Control",
+      "spellAoe": "Spell AoE"
+    },
+    "verdict": {
+      "scarce": "Low · pick early",
+      "typical": "Typical",
+      "abundant": "High · can wait",
+      "uncertain": "Uncertain",
+      "absent": "None in pool",
+      "allPicked": "All drafted",
+      "noBaseline": "No baseline"
+    }
+  },
   "poolPriority": {
     "title": "Match GGXGG pick distribution",
     "ultimates": "Match ultimates",

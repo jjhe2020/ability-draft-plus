@@ -40,6 +40,19 @@
     "retrainDispatched": "Workflow lanzado para el dataset v{{version}} — revisa la pestaña de GitHub Actions. Cuando pase el gate se abrirá un PR con el nuevo modelo y sus métricas."
   },
   "abilities": {
+    "tags": {
+      "edit": "Editar categorías de {{name}}",
+      "description": "Selecciona las categorías que correspondan. Se usan para calcular los totales y las medias del draft.",
+      "clear": "Quitar categorías",
+      "restore": "Restaurar valores predeterminados",
+      "saveError": "No se pudieron guardar las categorías. Inténtalo de nuevo.",
+      "loadError": "No se pudieron cargar tus categorías personalizadas.",
+      "categories": {
+        "physicalCarry": "Carry físico",
+        "control": "Control",
+        "spellAoe": "Área mágica"
+      }
+    },
     "title": "Habilidades",
     "columns": {
       "name": "Habilidad",

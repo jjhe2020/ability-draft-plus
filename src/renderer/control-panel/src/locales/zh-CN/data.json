@@ -40,6 +40,19 @@
     "retrainDispatched": "已为数据集 v{{version}} 触发工作流——请查看 GitHub Actions 页面。门禁检查通过后，会自动创建包含新模型和指标的 PR。"
   },
   "abilities": {
+    "tags": {
+      "edit": "编辑{{name}}的分类",
+      "description": "可多选。所选类别用于统计技能池总量和场均。",
+      "clear": "清空分类",
+      "restore": "恢复默认",
+      "saveError": "未能保存分类，请重试。",
+      "loadError": "未能加载自定义分类。",
+      "categories": {
+        "physicalCarry": "物理后期",
+        "control": "控制",
+        "spellAoe": "法系 AOE"
+      }
+    },
     "title": "技能",
     "columns": {
       "name": "技能",

@@ -1,4 +1,34 @@
 {
+  "poolScarcity": {
+    "available": "剩余可选 · {{category}}",
+    "noneAvailable": "尚未识别到可选技能。",
+    "title": "本局技能分布",
+    "category": "类别",
+    "total": "总数",
+    "remaining": "剩余",
+    "mean": "场均",
+    "advice": "选技建议",
+    "source": {
+      "windrun": "Windrun 实测",
+      "theoretical": "理论估算"
+    },
+    "model": "总数包含已选技能，一项技能可计入多类。与场均相差至少 2 个且达到场均的 30% 时提示偏少或偏多。",
+    "incomplete": "还有 {{missing}} 个位置待确认，表中总数和剩余均为下限。",
+    "categories": {
+      "physicalCarry": "物理后期",
+      "control": "控制",
+      "spellAoe": "法系 AOE"
+    },
+    "verdict": {
+      "scarce": "偏少，优先抢",
+      "typical": "正常",
+      "abundant": "偏多，可缓选",
+      "uncertain": "待确认",
+      "absent": "本局没有",
+      "allPicked": "已选完",
+      "noBaseline": "暂无均值"
+    }
+  },
   "poolPriority": {
     "title": "本场 GGXGG 选位分布",
     "ultimates": "本场终极技能",

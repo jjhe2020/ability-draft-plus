@@ -55,6 +55,16 @@ test('Chinese skill names and editable formula persist through real Electron IPC
     expect(stored.abilityPriority.pickWeight).toBe(10)
     await card.scrollIntoViewIfNeeded()
     await card.screenshot({ path: resolve('test-results/chinese-priority-ui.png') })
+    await page.getByRole('button', { name: '技能', exact: true }).click()
+    await page.getByPlaceholder('筛选技能...').fill('余震')
+    const editTags = page.getByRole('button', { name: '编辑余震的分类', exact: true })
+    await expect(editTags.locator('[data-slot="badge"]')).toHaveText(['控', 'A'])
+    await editTags.click()
+    const editor = page.getByRole('dialog')
+    await editor.getByRole('checkbox', { name: '物理后期', exact: true }).check()
+    await editor.getByRole('checkbox', { name: '控制', exact: true }).uncheck()
+    await editor.getByRole('button', { name: '保存', exact: true }).click()
+    await expect(editTags.locator('[data-slot="badge"]')).toHaveText(['后', 'A'])
     await app.close()
     app = undefined
     app = await electron.launch({ args: [entry], env })
@@ -64,6 +74,26 @@ test('Chinese skill names and editable formula persist through real Electron IPC
     await reopened.getByRole('button', { name: '技能', exact: true }).click()
     await expect(reopened.getByRole('columnheader', { name: '技能', exact: true })).toBeVisible()
     await expect(reopened.getByRole('columnheader', { name: 'Hero', exact: true })).toHaveCount(0)
+    await reopened.getByPlaceholder('筛选技能...').fill('余震')
+    const reopenedTags = reopened.getByRole('button', { name: '编辑余震的分类', exact: true })
+    await expect(reopenedTags.locator('[data-slot="badge"]')).toHaveText(['后', 'A'])
+    await reopenedTags.click()
+    const reopenedEditor = reopened.getByRole('dialog')
+    await reopenedEditor.getByRole('button', { name: '清空分类' }).click()
+    await reopenedEditor.getByRole('button', { name: '保存', exact: true }).click()
+    await expect(reopenedTags.locator('[data-slot="badge"]')).toHaveCount(0)
+    expect(
+      (await reopened.evaluate(() => window.electronApi.invoke('ability:getPoolTagOverrides')))
+        .earthshaker_aftershock,
+    ).toEqual([])
+    await reopenedTags.click()
+    await reopenedEditor.getByRole('button', { name: '恢复默认' }).click()
+    await reopenedEditor.getByRole('button', { name: '保存', exact: true }).click()
+    await expect(reopenedTags.locator('[data-slot="badge"]')).toHaveText(['控', 'A'])
+    expect(
+      (await reopened.evaluate(() => window.electronApi.invoke('ability:getPoolTagOverrides')))
+        .earthshaker_aftershock,
+    ).toBeUndefined()
   } finally {
     await app?.close()
     // Only remove this test's verified temporary directory.

@@ -9,6 +9,8 @@ import { CombinationPanel } from './components/CombinationPanel'
 import { DynamicButtons } from './components/DynamicButtons'
 import { RolePanel } from './components/RolePanel'
 import { PoolPriorityPanels } from './components/PoolPriorityPanels'
+import { PoolScarcityPanel } from './components/PoolScarcityPanel'
+import { PoolTagContext, poolTagLookup } from './pool-tag-context'
 import { useAppStore } from './hooks/use-app-store'
 import i18n from './i18n'
 import { localizeDotaDisplay } from '@shared/localization/dota-names'
@@ -64,6 +66,10 @@ function App(): React.ReactElement {
   const overlayData = useMemo(
     () => localizeDotaDisplay(rawOverlayData, language ?? 'zh-CN'),
     [rawOverlayData, language],
+  )
+  const tags = useMemo(
+    () => poolTagLookup(overlayData?.scanData, overlayData?.poolTagOverrides),
+    [overlayData],
   )
   useEffect(() => {
     if (language && language !== i18n.language) {
@@ -144,7 +150,7 @@ function App(): React.ReactElement {
 
   const statusVariant = scanState === 'error' ? ('error' as const) : ('info' as const)
 
-  return (
+  const content = (
     <div className={`overlay-root${scanState === 'scanning' ? ' capture-mode' : ''}`}>
       {/* Hotspot Layer (abilities + hero models + tooltip) */}
       {overlayData?.scanData && (
@@ -211,6 +217,10 @@ function App(): React.ReactElement {
           </div>
         )}
 
+        {overlayData?.scanData && overlayData.poolScarcity && (
+          <PoolScarcityPanel summary={overlayData.poolScarcity} scan={overlayData.scanData} />
+        )}
+
         {/* Role-aware suggestions quick control */}
         {overlayData?.abilityPriorityError && (
           <div className="scan-summary scan-summary-warn" role="status">
@@ -274,6 +284,7 @@ function App(): React.ReactElement {
       />
     </div>
   )
+  return <PoolTagContext.Provider value={tags}>{content}</PoolTagContext.Provider>
 }
 
 export default App

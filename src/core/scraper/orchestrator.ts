@@ -9,6 +9,7 @@ import {
 } from './data-transformer'
 import { detectModelGaps } from '@core/ml/staleness-detector'
 import { SLOT_METADATA_OVERRIDES } from './slot-metadata-overrides'
+import { windrunPoolAppearances } from './windrun-snapshot-import'
 import type { LiquipediaAbilityUpdate } from './liquipedia-scraper'
 import type { HeroRepository } from '@core/database/repositories/hero-repository'
 import type { AbilityRepository } from '@core/database/repositories/ability-repository'
@@ -187,6 +188,7 @@ export async function performFullScrape(
 
     // Keep the exact Windrun population for spreadsheet normalization, including
     // entries whose static display metadata has not yet been published.
+    deps.metadata.set('windrun_pool_appearances', JSON.stringify(windrunPoolAppearances(overallStats)))
     deps.metadata.set(
       'windrun_priority_population',
       JSON.stringify(

@@ -9,6 +9,7 @@ import {
   type PoolPriorityRow,
 } from '../pool-priority'
 import './pool-priority-panels.css'
+import { AbilityTagMarks } from './AbilityTagMarks'
 
 const format = (value: number | null): string =>
   value === null || !Number.isFinite(value) ? '—' : value.toFixed(2)
@@ -17,10 +18,12 @@ function PriorityTable({
   title,
   nameLabel,
   rows,
+  showAbilityTags = false,
 }: {
   title: string
   nameLabel: string
   rows: PoolPriorityRow[]
+  showAbilityTags?: boolean
 }): React.ReactElement {
   const { t } = useTranslation('overlay')
   const summary = summarizePoolPriorities(rows)
@@ -45,6 +48,7 @@ function PriorityTable({
                 <tr key={row.key} data-priority={row.priority ?? undefined}>
                   <th scope="row">
                     <span>{row.name}</span>
+                    {showAbilityTags && <AbilityTagMarks name={row.key} />}
                     {row.picked && (
                       <span className="pool-priority-picked">{t('poolPriority.picked')}</span>
                     )}
@@ -115,6 +119,7 @@ export function PoolPriorityPanels({
     >
       <PriorityTable
         title={t('poolPriority.ultimates')}
+        showAbilityTags
         nameLabel={t('poolPriority.abilityName')}
         rows={ultimatePriorityRows(
           overlayData.scanData,

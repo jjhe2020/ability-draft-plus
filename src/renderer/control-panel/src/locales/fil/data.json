@@ -40,6 +40,19 @@
     "retrainDispatched": "Na-dispatch ang workflow para sa dataset v{{version}} — tingnan ang GitHub Actions tab. Magbubukas ang PR na may bagong model at metrics kapag pumasa sa gate."
   },
   "abilities": {
+    "tags": {
+      "edit": "Baguhin ang mga kategorya ng {{name}}",
+      "description": "Piliin ang lahat ng angkop na kategorya. Ginagamit ang mga ito sa bilang ng skill sa pool at sa average bawat laro.",
+      "clear": "Alisin ang lahat",
+      "restore": "Ibalik ang default",
+      "saveError": "Hindi na-save ang mga kategorya. Subukang muli.",
+      "loadError": "Hindi na-load ang mga sarili mong kategorya.",
+      "categories": {
+        "physicalCarry": "Physical carry",
+        "control": "Kontrol",
+        "spellAoe": "Spell AoE"
+      }
+    },
     "title": "Mga Ability",
     "columns": {
       "name": "Ability",

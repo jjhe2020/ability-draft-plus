@@ -94,6 +94,7 @@ export function createScanProcessingService(
           isInitialScan,
           state: {
             initialPoolAbilitiesCache: state.initialPoolAbilitiesCache,
+            knownPicksBySlot: state.knownPicksBySlot,
             identifiedHeroModelsCache: state.identifiedHeroModelsCache,
             mySelectedSpotDbId: state.mySelectedSpotDbId,
             mySelectedSpotHeroOrder: state.mySelectedSpotHeroOrder,
@@ -125,6 +126,7 @@ export function createScanProcessingService(
         store.setState({
           initialPoolAbilitiesCache:
             output.updatedState.initialPoolAbilitiesCache,
+          knownPicksBySlot: output.updatedState.knownPicksBySlot,
           identifiedHeroModelsCache:
             output.updatedState.identifiedHeroModelsCache,
           mySelectedSpotDbId: output.updatedState.mySelectedSpotDbId,

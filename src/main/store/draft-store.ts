@@ -17,6 +17,7 @@ import type {
 //
 // - initialPoolAbilitiesCache: ML scan results for the initial ability pool (ultimates + standard)
 //   Cached so that rescan (selected abilities only) can merge with the original pool.
+// - knownPicksBySlot: Last confirmed pick in each player box, used to derive remaining supply.
 // - identifiedHeroModelsCache: Hero models identified from the draft board.
 // - mySelectedSpotDbId/HeroOrder: The hero slot the user clicked "My Spot" on.
 // - mySelectedModelDbHeroId/HeroOrder: The hero model the user clicked "My Model" on.
@@ -28,6 +29,7 @@ import type {
 
 export interface DraftSessionSlice {
   initialPoolAbilitiesCache: { ultimates: ScanResult[]; standard: ScanResult[] }
+  knownPicksBySlot: Record<string, string>
   identifiedHeroModelsCache: IdentifiedHeroModel[]
   mySelectedSpotDbId: number | null
   mySelectedSpotHeroOrder: number | null
@@ -102,6 +104,7 @@ export function createDraftStore() {
   return createStore<DraftStore>((set) => ({
     // Initial state
     initialPoolAbilitiesCache: { ultimates: [], standard: [] },
+    knownPicksBySlot: {},
     identifiedHeroModelsCache: [],
     mySelectedSpotDbId: null,
     mySelectedSpotHeroOrder: null,
@@ -127,6 +130,7 @@ export function createDraftStore() {
     resetSession: () =>
       set({
         initialPoolAbilitiesCache: { ultimates: [], standard: [] },
+        knownPicksBySlot: {},
         identifiedHeroModelsCache: [],
         mySelectedSpotDbId: null,
         mySelectedSpotHeroOrder: null,

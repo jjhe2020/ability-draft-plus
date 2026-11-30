@@ -82,15 +82,8 @@ export function createScanTriggerService(
   // box one of its 12 ultimates.
   //
   // These sets only ever GROW within a draft (cleared on each initial scan).
-  // Deriving them fresh from the caches each time was a real bug: the pool
-  // cache DROPS a name once it is picked, so the name survives only in
-  // selectedAbilitiesCache — and a single transient bad read of that box (the
-  // game briefly redraws it, the slot reads EMPTY) evicted it from there too.
-  // The name was then in NEITHER set, so the matcher could never propose it
-  // again and the slot stayed Unknown for the rest of the draft, scoring an
-  // identical wrong-best every scan. Observed 2026-08-19: bristleback_warpath
-  // matched at 0.460, blinked empty, then sat at 0.429/centaur_stampede for 5
-  // straight scans while an unrestricted match scored warpath at 0.979.
+  // A mid-draft initial scan can identify an ability only in a pick box.
+  // Retain it as a template candidate even if the next box capture is obscured.
   const candidateStandard = new Set<string>()
   const candidateUltimates = new Set<string>()
 

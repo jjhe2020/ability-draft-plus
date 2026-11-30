@@ -124,6 +124,8 @@ export interface IdentifiedHeroModel {
 /** State that the scan processor reads from and writes to. */
 export interface DraftSessionState {
   initialPoolAbilitiesCache: { ultimates: ScanResult[]; standard: ScanResult[] }
+  /** Last positive read for each pick box. A transient blank cannot undo a pick. */
+  knownPicksBySlot: Record<string, string>
   identifiedHeroModelsCache: IdentifiedHeroModel[]
   mySelectedSpotDbId: number | null
   mySelectedSpotHeroOrder: number | null
@@ -202,6 +204,8 @@ export interface AbilityIdLookup {
 
 export interface SettingsLookup {
   getSettings(): AppSettings
+  getPoolTagOverrides?(): import('@shared/pool-ability-tags').PoolTagOverrides
+  getPoolAppearances?(abilities: readonly AbilityDetail[]): ReadonlyMap<string, number> | undefined
   getPriorityPopulation?(): import('@shared/ability-priority').PriorityRow[] | null
 }
 

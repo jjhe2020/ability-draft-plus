@@ -40,6 +40,19 @@
     "retrainDispatched": "Workflow käynnistetty datasetille v{{version}} — katso GitHub Actions -välilehti. PR uudella mallilla ja metriikoilla avautuu, kun portti läpäistään."
   },
   "abilities": {
+    "tags": {
+      "edit": "Muokkaa kyvyn {{name}} luokkia",
+      "description": "Valitse kaikki sopivat luokat. Niitä käytetään kykyvalikoiman lukumäärien ja ottelukohtaisten keskiarvojen laskentaan.",
+      "clear": "Tyhjennä valinnat",
+      "restore": "Palauta oletukset",
+      "saveError": "Luokkien tallennus epäonnistui. Yritä uudelleen.",
+      "loadError": "Omien luokkien lataus epäonnistui.",
+      "categories": {
+        "physicalCarry": "Fyysinen carry",
+        "control": "Kontrolli",
+        "spellAoe": "Aluetaika"
+      }
+    },
     "title": "Kyvyt",
     "columns": {
       "name": "Kyky",

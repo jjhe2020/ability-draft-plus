@@ -172,6 +172,7 @@ const mockDeps: ScanProcessorDeps = {
 function makeInitialState(): DraftSessionState {
   return {
     initialPoolAbilitiesCache: { ultimates: [], standard: [] },
+    knownPicksBySlot: {},
     identifiedHeroModelsCache: [],
     mySelectedSpotDbId: null,
     mySelectedSpotHeroOrder: null,
@@ -344,6 +345,57 @@ describe('custom ability priority scan integration', () => {
   })
 })
 
+describe('whole-draft category supply across scans', () => {
+  it('retains picked and retried pool tiles, accepts pick corrections, and resets for a new draft', () => {
+    const input = makeInitialScanInput()
+    const stun = makeScanResult('sven_storm_bolt', 0, 1, false)
+    const missed = makeScanResult(null, 1, 1, false)
+    const roster = ['sven_storm_bolt', 'centaur_hoof_stomp', 'antimage_blink'].map((name) => ({
+      ...abilityDb.fireball, name, displayName: name,
+    }))
+    input.deps = {
+      ...mockDeps,
+      abilities: {
+        ...mockDeps.abilities,
+        getAll: () => roster,
+        getDetails: (names) => new Map(roster.filter((row) => names.includes(row.name)).map((row) => [row.name, row])),
+      },
+    }
+    const emptyBoard = { ultimates: [], selectedAbilities: [], heroDefiningAbilities: [] }
+    const first = processScanResults({ ...input, rawResults: { ...emptyBoard, standard: [stun, missed] } })
+    const control = (output: typeof first) => output.overlayPayload.poolScarcity!.categories.find(
+      (row) => row.category === 'control',
+    )
+    expect(control(first)).toMatchObject({ count: 1, remaining: 1 })
+
+    // The pool-retry scanner recognizes the other tile on the very scan it is picked.
+    const recovered = { ...missed, name: 'centaur_hoof_stomp' }
+    const pick = makeScanResult(recovered.name, 5, 2, false)
+    const second = processScanResults({
+      ...input, isInitialScan: false, rawResults: [pick],
+      state: {
+        ...first.updatedState,
+        initialPoolAbilitiesCache: { standard: [stun, recovered], ultimates: [] },
+      },
+    })
+    expect(second.overlayPayload.scanData!.standard.map((slot) => slot.name)).toEqual([stun.name])
+    expect(second.updatedState.initialPoolAbilitiesCache.standard).toEqual([stun, recovered])
+    expect(control(second)).toMatchObject({ count: 2, remaining: 1 })
+
+    const third = processScanResults({
+      ...input, isInitialScan: false, rawResults: [{ ...pick, name: stun.name }], state: second.updatedState,
+    })
+    expect(control(third)).toMatchObject({ count: 2, remaining: 1 })
+    expect(third.overlayPayload.scanData!.standard.map((slot) => slot.name)).toEqual([recovered.name])
+    expect(third.overlayPayload.poolScarcity!.recognized).toBe(2)
+    const nextDraft = processScanResults({
+      ...input, state: third.updatedState,
+      rawResults: { ...emptyBoard, standard: [makeScanResult('antimage_blink', 0, 1, false)] },
+    })
+    expect(control(nextDraft)).toMatchObject({ count: 0, remaining: 0 })
+  })
+})
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -428,7 +480,7 @@ describe('processScanResults', () => {
   })
 
   describe('rescan', () => {
-    it('removes picked abilities from cached pool', () => {
+    it('removes picked abilities from the available pool while retaining their original tiles', () => {
       const initialResult = processScanResults(makeInitialScanInput())
 
       // Simulate rescan with fireball being picked
@@ -444,8 +496,9 @@ describe('processScanResults', () => {
         scaleFactor: 1.0,
       }
 
-      const { updatedState } = processScanResults(rescanInput)
-      const poolNames = updatedState.initialPoolAbilitiesCache.standard.map((s) => s.name)
+      const { overlayPayload, updatedState } = processScanResults(rescanInput)
+      const poolNames = overlayPayload.scanData!.standard.map((s) => s.name)
+      expect(updatedState.initialPoolAbilitiesCache.standard.map((s) => s.name)).toContain('fireball')
       expect(poolNames).not.toContain('fireball')
     })
 
@@ -583,7 +636,7 @@ describe('processScanResults', () => {
           partial.updatedState.selectedAbilitiesCache.map((s) => s.name).sort(),
         ).toEqual(['fireball', 'ice_blast'])
         // Pool subtraction covers ALL known picks, not just this scan's subset
-        const poolNames = partial.updatedState.initialPoolAbilitiesCache.standard.map(
+        const poolNames = partial.overlayPayload.scanData!.standard.map(
           (s) => s.name,
         )
         expect(poolNames).not.toContain('ice_blast')
@@ -614,7 +667,7 @@ describe('processScanResults', () => {
         expect(
           next.updatedState.selectedAbilitiesCache.map((s) => s.name).sort(),
         ).toEqual(['fireball', 'ice_blast'])
-        const poolNames = next.updatedState.initialPoolAbilitiesCache.standard.map(
+        const poolNames = next.overlayPayload.scanData!.standard.map(
           (s) => s.name,
         )
         expect(poolNames).not.toContain('ice_blast')
@@ -685,6 +738,8 @@ describe('processScanResults', () => {
         expect(
           rebaselined.updatedState.selectedAbilitiesCache.map((s) => s.name),
         ).toEqual([null, 'ice_blast'])
+        // The blank pick box cannot make an already drafted ability available again.
+        expect(rebaselined.overlayPayload.scanData!.standard.map((s) => s.name)).not.toContain('fireball')
       })
 
       it('a clean scan resets the rejection streak', () => {

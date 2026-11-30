@@ -106,6 +106,7 @@ export interface AbilityRepository {
 function mapRow(row: typeof abilities.$inferSelect): AbilityDetail {
   return {
     abilityId: row.abilityId,
+    windrunId: row.windrunId,
     name: row.name,
     displayName: row.displayName ?? row.name,
     heroId: row.heroId ?? 0,

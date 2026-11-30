@@ -15,6 +15,7 @@ export interface Hero {
 
 export interface AbilityDetail {
   abilityId: number
+  windrunId?: number | null
   name: string
   displayName: string
   heroId: number
@@ -236,6 +237,9 @@ export interface EnrichedScanSlot extends ScanResult {
 export interface OverlayDataPayload {
   /** Formula evaluation or missing Windrun input message for the current scan. */
   abilityPriorityError?: string
+  /** Supply over the whole draft, with remaining counts for this scan. */
+  poolScarcity?: import('@core/domain/pool-scarcity').PoolScarcitySummary
+  poolTagOverrides?: import('../pool-ability-tags').PoolTagOverrides
   initialSetup: boolean
   scanData: {
     ultimates: EnrichedScanSlot[]
