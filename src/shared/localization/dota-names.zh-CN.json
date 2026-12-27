@@ -320,6 +320,22 @@
       "en": "Break",
       "zh-CN": "破坏"
     },
+    "bex_cosmic_horrors": {
+      "en": "Cosmic Horrors",
+      "zh-CN": "寰宇魔物"
+    },
+    "bex_eldritch_grasp": {
+      "en": "Eldritch Grasp",
+      "zh-CN": "邪异之握"
+    },
+    "bex_howling_mass": {
+      "en": "The Howling Mass",
+      "zh-CN": "神嚎之沌"
+    },
+    "bex_shriek": {
+      "en": "Shriek of Shuggoth",
+      "zh-CN": "舒格斯尖啸"
+    },
     "big_thunder_lizard_frenzy": {
       "en": "Frenzy",
       "zh-CN": "暴怒"
@@ -4305,6 +4321,10 @@
     "beastmaster": {
       "en": "Beastmaster",
       "zh-CN": "兽王"
+    },
+    "bex": {
+      "en": "Bex & Bogg",
+      "zh-CN": "贝格至友"
     },
     "bloodseeker": {
       "en": "Bloodseeker",

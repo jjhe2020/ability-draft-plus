@@ -3,6 +3,7 @@ import type { PriorityRow } from '@shared/ability-priority'
 
 interface SnapshotStat {
   abilityId: number
+  ownerHero?: number
   numPicks: number
   ignored?: number
   avgPickPosition: number
@@ -21,9 +22,13 @@ export function windrunPoolAppearances(
   let modelSlots = 0
   for (const { abilityId, numPicks, ignored } of stats) {
     if (
-      !Number.isSafeInteger(numPicks) || numPicks < 0 ||
-      ignored === undefined || !Number.isSafeInteger(ignored) || ignored < 0
-    ) return null
+      !Number.isSafeInteger(numPicks) ||
+      numPicks < 0 ||
+      ignored === undefined ||
+      !Number.isSafeInteger(ignored) ||
+      ignored < 0
+    )
+      return null
     const offered = numPicks + ignored
     if (abilityId > 0) {
       counts[abilityId] = offered
@@ -106,23 +111,82 @@ function rows(db: Database, sql: string): Record<string, SqlValue>[] {
     : []
 }
 
-/** Refresh overall statistics only; keep user settings and unrelated data intact. */
-export function importWindrunSnapshot(
+// The offline /abilities export only has IDs. These entries joined the draft
+// pool after the bundled 7.41f seed. Valve datafeed/herodata supplies the
+// names and slots (1/2/3 = Q/W/E, 0 = ultimate). Never infer slots from IDs
+// or pick order. Keep this module self-contained for the CLI importer.
+const draftAdditions = [
+  {
+    id: 84,
+    name: 'ogremagi',
+    displayName: 'Ogre Magi',
+    abilities: [{ id: 5441, name: 'ogre_magi_multicast', displayName: 'Multicast', slot: 0 }],
+  },
+  {
+    id: 150,
+    name: 'bex',
+    displayName: 'Bex & Bogg',
+    abilities: [
+      { id: 1968, name: 'bex_cosmic_horrors', displayName: 'Cosmic Horrors', slot: 1 },
+      { id: 1970, name: 'bex_eldritch_grasp', displayName: 'Eldritch Grasp', slot: 2 },
+      { id: 1964, name: 'bex_shriek', displayName: 'Shriek of Shuggoth', slot: 3 },
+      { id: 1966, name: 'bex_howling_mass', displayName: 'The Howling Mass', slot: 0 },
+    ],
+  },
+] as const
+
+/** Add only requested entries and their parents. Local hero_id values are
+ * assigned by SQLite and generally differ from the Valve/Windrun IDs. */
+function addMissingDraftEntries(db: Database, stats: readonly SnapshotStat[]): void {
+  const requested = new Map(stats.map((stat) => [stat.abilityId, stat]))
+  for (const hero of draftAdditions) {
+    const skills = hero.abilities.filter(({ id }) => requested.has(id))
+    if (!requested.has(-hero.id) && !skills.length) continue
+
+    // A legacy row may already have the canonical name but no Windrun ID.
+    // Reuse that row without replacing its primary key or related data.
+    db.run(
+      `INSERT INTO Heroes (windrun_id, name, display_name)
+       SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM Heroes WHERE windrun_id = ?)
+       ON CONFLICT(name) DO UPDATE SET windrun_id = excluded.windrun_id,
+         display_name = COALESCE(Heroes.display_name, excluded.display_name)
+       WHERE Heroes.windrun_id IS NULL`,
+      [hero.id, hero.name, hero.displayName, hero.id],
+    )
+    for (const skill of skills) {
+      const owner = requested.get(skill.id)?.ownerHero
+      if (owner !== undefined && owner !== hero.id)
+        throw new Error(`Unexpected owner for Windrun ability ${skill.id}: ${owner}`)
+      db.run(
+        `INSERT INTO Abilities (windrun_id, name, display_name, hero_id, ability_order, is_ultimate)
+         SELECT ?, ?, ?, hero_id, ?, ? FROM Heroes WHERE windrun_id = ?
+           AND NOT EXISTS (SELECT 1 FROM Abilities WHERE windrun_id = ?)
+         ON CONFLICT(name) DO UPDATE SET windrun_id = excluded.windrun_id,
+           display_name = COALESCE(Abilities.display_name, excluded.display_name),
+           hero_id = excluded.hero_id, ability_order = excluded.ability_order,
+           is_ultimate = excluded.is_ultimate
+         WHERE Abilities.windrun_id IS NULL`,
+        [
+          skill.id,
+          skill.name,
+          skill.displayName,
+          skill.slot,
+          Number(skill.slot === 0),
+          hero.id,
+          skill.id,
+        ],
+      )
+    }
+  }
+}
+
+function resolveSnapshot(
   db: Database,
   snapshot: WindrunSnapshot,
-  source: SnapshotImportSource,
-  abilityNames: ReadonlyMap<number, string> = new Map(),
-): { abilities: number; heroes: number; population: PriorityRow[] } {
-  const abilityColumns = new Set(rows(db, 'PRAGMA table_info(Abilities)').map((r) => r.name))
-  const heroColumns = new Set(rows(db, 'PRAGMA table_info(Heroes)').map((r) => r.name))
-  const abilities = rows(
-    db,
-    `SELECT ability_id, name${abilityColumns.has('windrun_id') ? ', windrun_id' : ''} FROM Abilities`,
-  )
-  const heroes = rows(
-    db,
-    `SELECT hero_id, name${heroColumns.has('windrun_id') ? ', windrun_id' : ''} FROM Heroes`,
-  )
+  abilityNames: ReadonlyMap<number, string>,
+) {
+  const abilities = rows(db, 'SELECT ability_id, name, windrun_id FROM Abilities')
+  const heroes = rows(db, 'SELECT hero_id, name, windrun_id FROM Heroes')
   const abilityByName = new Map(abilities.map((r) => [r.name, r]))
   const abilityById = new Map(
     abilities.filter((r) => typeof r.windrun_id === 'number').map((r) => [r.windrun_id, r]),
@@ -131,7 +195,7 @@ export function importWindrunSnapshot(
     heroes.filter((r) => typeof r.windrun_id === 'number').map((r) => [r.windrun_id, r]),
   )
 
-  // Resolve the entire input before any write. A partial import would distort
+  // Resolve the entire input before updating stats. A partial import would distort
   // the normalization population and silently drop valid Windrun entries.
   const resolved = snapshot.stats.map((stat) => {
     const hero = stat.abilityId < 0
@@ -139,7 +203,7 @@ export function importWindrunSnapshot(
       ? heroById.get(-stat.abilityId)
       : (abilityById.get(stat.abilityId) ??
         abilityByName.get(abilityNames.get(stat.abilityId) ?? ''))
-    if (!row)
+    if (!row || (row.windrun_id !== null && row.windrun_id !== Math.abs(stat.abilityId)))
       throw new Error(
         `Cannot map Windrun ${hero ? 'hero' : 'ability'} ${stat.abilityId}; update static metadata first`,
       )
@@ -156,18 +220,31 @@ export function importWindrunSnapshot(
   }
   const abilityCount = resolved.filter((r) => !r.hero).length
   const heroCount = resolved.length - abilityCount
+  return { resolved, population, abilityCount, heroCount }
+}
+
+/** Refresh overall statistics only; keep user settings and unrelated data intact. */
+export function importWindrunSnapshot(
+  db: Database,
+  snapshot: WindrunSnapshot,
+  source: SnapshotImportSource,
+  abilityNames: ReadonlyMap<number, string> = new Map(),
+): { abilities: number; heroes: number; population: PriorityRow[] } {
   db.run('BEGIN TRANSACTION')
   try {
-    // Old bundled databases do not yet have these nullable columns. The app's
-    // usual schema migration handles all other columns when it next starts.
-    for (const [table, columns] of [
-      ['Abilities', abilityColumns],
-      ['Heroes', heroColumns],
-    ] as const) {
+    // Keep legacy schema upgrades, new catalog rows and statistics atomic.
+    for (const table of ['Abilities', 'Heroes']) {
+      const columns = new Set(rows(db, `PRAGMA table_info(${table})`).map((r) => r.name))
       if (!columns.has('windrun_id')) db.run(`ALTER TABLE ${table} ADD COLUMN windrun_id INTEGER`)
       if (!columns.has('draft_frequency'))
         db.run(`ALTER TABLE ${table} ADD COLUMN draft_frequency REAL`)
     }
+    addMissingDraftEntries(db, snapshot.stats)
+    const { resolved, population, abilityCount, heroCount } = resolveSnapshot(
+      db,
+      snapshot,
+      abilityNames,
+    )
     for (const { stat, hero, row } of resolved) {
       db.run(
         `UPDATE ${hero ? 'Heroes' : 'Abilities'} SET winrate = ?, pick_rate = ?, draft_frequency = ?, windrun_id = ? WHERE ${hero ? 'hero_id' : 'ability_id'} = ?`,
@@ -205,9 +282,9 @@ export function importWindrunSnapshot(
     // last_successful_scrape_date describes the full scrape (including
     // combinations/high-skill data), so importing overall data must not change it.
     db.run('COMMIT')
+    return { abilities: abilityCount, heroes: heroCount, population }
   } catch (error) {
     db.run('ROLLBACK')
     throw error
   }
-  return { abilities: abilityCount, heroes: heroCount, population }
 }

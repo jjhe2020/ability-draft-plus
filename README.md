@@ -7,6 +7,7 @@
 - 在本仓库的 [Releases](https://github.com/jjhe2020/ability-draft-plus/releases) 下载 Windows x64 分享 ZIP，解压后双击 `AbilityDraftPlus-Portable-版本-x64.exe`；也可下载 `AbilityDraftPlus-Setup-版本-x64.exe` 安装。
 - ZIP 包含免安装程序、中文使用说明和许可证；Release 另附安装器、独立免安装程序及 SHA-256 校验文件。无需安装 Node.js。
 - 已附带统计数据、识别模型和常用分辨率布局。默认简体中文，支持单技能选位公式及 ggxgg 系数。
+- 在仪表盘或「数据」页点击「导入 Windrun JSON」即可[刷新整体统计](docs/WINDRUN_JSON_IMPORT.md)。从 v3.2.5 起支持含「多重施法」和贝格至友的 7.42 文件。
 - 下载页公开，可直接把 Release 链接发给朋友。中文分享版默认关闭应用内自动更新，升级时退出旧版，再运行新版安装器或免安装程序。
 - 每次推送到 `main`，GitHub Actions 会自动执行检查、测试、Windows 打包和应用启动验证；全部通过后自动生成新版 Release。首次使用 `package.json` 的版本，之后递增已发布版本的 patch；同一提交重跑复用原版本。详情见 [发布说明](docs/RELEASING.md)。
 

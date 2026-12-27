@@ -61,6 +61,40 @@ test('app launches and shows control panel', async ({ isolatedApp: app }) => {
   expect(title).toContain('Ability Draft Plus')
 })
 
+test('dashboard imports new Windrun skills and shows their Chinese names', async ({
+  isolatedApp: app,
+}) => {
+  const panel = await app.firstWindow()
+  const directory = await app.evaluate(({ app }) => app.getPath('userData'))
+  const file = join(directory, 'abilities (1).json')
+  const abilityStats = [5441, 1968, -150, -84].map((abilityId) => ({
+    abilityId,
+    numPicks: 100,
+    wins: 50,
+    avgPickPosition: 12,
+    winrate: 0.5,
+    pickRate: 0.8,
+  }))
+  await writeFile(
+    file,
+    JSON.stringify({
+      data: { patches: { overall: ['7.42'] }, _lastUpdated: '2026-12-01T00:00:00Z', abilityStats },
+    }),
+  )
+  // Only the native picker is stubbed. Exercise the real button, IPC, database
+  // swap and table query in this test's isolated Electron profile.
+  await app.evaluate(({ dialog }, path) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
+  }, file)
+  await panel.getByRole('button', { name: '导入 Windrun JSON' }).click()
+  await expect(panel.getByText('已更新 2 个技能和 2 个英雄的整体统计。')).toBeVisible()
+  await panel.getByRole('button', { name: '技能', exact: true }).click()
+  await panel.getByPlaceholder('筛选技能...').fill('寰宇魔物')
+  await expect(panel.getByRole('row').filter({ hasText: '寰宇魔物' })).toContainText('贝格至友')
+  await panel.getByPlaceholder('筛选技能...').fill('多重施法')
+  await expect(panel.getByRole('row').filter({ hasText: '多重施法' })).toContainText('食人魔魔法师')
+})
+
 test('stream server serves the board and SSE endpoint', async ({ isolatedApp: app }) => {
   const window = await app.firstWindow()
   await window.waitForLoadState('domcontentloaded')

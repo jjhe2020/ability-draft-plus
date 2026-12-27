@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import initSqlJs, { type SqlJsStatic } from 'sql.js'
 import { SCHEMA_SQL } from '../../../../src/core/database/schema'
+import { getPoolAbilityTags } from '@shared/pool-ability-tags'
+import { localizeAbilityName, localizeHeroName } from '@shared/localization/dota-names'
 import {
   importWindrunSnapshot,
   validateWindrunSnapshot,
@@ -108,7 +110,118 @@ describe('Windrun overall snapshot import', () => {
     db.close()
   })
 
-  it('rejects unmapped entries before schema or data changes', () => {
+  it('imports all 7.42 additions offline in pick order and reuses local IDs on reimport', () => {
+    const db = new SQL.Database()
+    db.run(SCHEMA_SQL)
+    db.run('PRAGMA foreign_keys = ON')
+    db.run("INSERT INTO Heroes (hero_id,name,windrun_id) VALUES (321,'ogremagi',84)")
+    const snapshot = validateWindrunSnapshot({
+      data: {
+        ...payload().data,
+        patches: { overall: ['7.42'] },
+        // Heroes need not precede their abilities in a Windrun export.
+        abilityStats: [5441, 1964, 1966, -150, 1968, 1970].map((abilityId) => ({
+          ...payload().data.abilityStats[0],
+          abilityId,
+          ownerHero: abilityId < 0 ? undefined : abilityId === 5441 ? 84 : 150,
+        })),
+      },
+    })
+    const result = importWindrunSnapshot(db, snapshot, source)
+    expect(result).toMatchObject({ abilities: 5, heroes: 1 })
+    expect(result.population.map(({ name }) => name)).toEqual([
+      'ogre_magi_multicast',
+      'bex_shriek',
+      'bex_howling_mass',
+      'hero:bex',
+      'bex_cosmic_horrors',
+      'bex_eldritch_grasp',
+    ])
+    const entries = () =>
+      db.exec(`SELECT a.windrun_id,h.windrun_id,a.ability_order,a.is_ultimate,
+        a.ability_id,h.hero_id,a.name,a.display_name
+        FROM Abilities a JOIN Heroes h ON h.hero_id=a.hero_id ORDER BY a.windrun_id`)[0].values
+    const first = entries()
+    expect(first.map((row) => row.slice(0, 4))).toEqual([
+      [1964, 150, 3, 0],
+      [1966, 150, 0, 1],
+      [1968, 150, 1, 0],
+      [1970, 150, 2, 0],
+      [5441, 84, 0, 1],
+    ])
+    expect(first[4][5]).toBe(321)
+    expect(
+      first.map((row) => localizeAbilityName(String(row[6]), String(row[7]), 'zh-CN')),
+    ).toEqual(['舒格斯尖啸', '神嚎之沌', '寰宇魔物', '邪异之握', '多重施法'])
+    expect(localizeHeroName('bex', 'Bex & Bogg', 'zh-CN')).toBe('贝格至友')
+    for (const row of first) expect(getPoolAbilityTags(String(row[6]))).toBeDefined()
+
+    snapshot.stats[0].winrate = 0.61
+    snapshot.stats[0].wins = 61
+    importWindrunSnapshot(db, snapshot, source)
+    expect(entries()).toEqual(first)
+    expect(db.exec('SELECT winrate FROM Abilities WHERE windrun_id=5441')[0].values).toEqual([
+      [0.61],
+    ])
+    expect(db.exec('SELECT count(*) FROM Heroes')[0].values).toEqual([[2]])
+    expect(db.exec('PRAGMA foreign_key_check')).toEqual([])
+    db.close()
+  })
+
+  it('matches legacy names without IDs and adds no unrelated skills', () => {
+    const db = new SQL.Database()
+    db.run(SCHEMA_SQL)
+    db.run('ALTER TABLE Abilities DROP COLUMN windrun_id')
+    db.run("INSERT INTO Heroes (hero_id,name) VALUES (7,'bex')")
+    db.run(
+      "INSERT INTO Abilities (ability_id,name,high_skill_winrate) VALUES (88,'bex_shriek',0.63)",
+    )
+    const snapshot = validateWindrunSnapshot(payload())
+    snapshot.stats[0].abilityId = 1964
+    snapshot.stats[1].abilityId = -150
+    importWindrunSnapshot(db, snapshot, source)
+    expect(db.exec('SELECT hero_id,windrun_id,display_name FROM Heroes')[0].values).toEqual([
+      [7, 150, 'Bex & Bogg'],
+    ])
+    expect(
+      db.exec('SELECT ability_id,windrun_id,hero_id,high_skill_winrate FROM Abilities')[0].values,
+    ).toEqual([[88, 1964, 7, 0.63]])
+    db.close()
+  })
+
+  it('does not replace a different Windrun ID on a name collision', () => {
+    const db = new SQL.Database()
+    db.run(SCHEMA_SQL)
+    db.run("INSERT INTO Abilities (name,windrun_id) VALUES ('bex_shriek',999999)")
+    const snapshot = validateWindrunSnapshot(payload())
+    snapshot.stats[0].abilityId = 1964
+    snapshot.stats[1].abilityId = -150
+    const names = new Map([[1964, 'bex_shriek']])
+    expect(() => importWindrunSnapshot(db, snapshot, source, names)).toThrow(
+      'Cannot map Windrun ability 1964',
+    )
+    expect(db.exec('SELECT windrun_id FROM Abilities')[0].values).toEqual([[999999]])
+    expect(db.exec('SELECT * FROM Heroes')).toEqual([])
+    db.close()
+  })
+
+  it('rolls back newly added metadata on an unknown ID or incorrect owner', () => {
+    const db = new SQL.Database()
+    db.run(SCHEMA_SQL)
+    const snapshot = validateWindrunSnapshot(payload())
+    snapshot.stats[0].abilityId = 1964
+    snapshot.stats[1].abilityId = -999999
+    expect(() => importWindrunSnapshot(db, snapshot, source)).toThrow(
+      'Cannot map Windrun hero -999999',
+    )
+    snapshot.stats[0].ownerHero = 84
+    expect(() => importWindrunSnapshot(db, snapshot, source)).toThrow('Unexpected owner')
+    expect(db.exec('SELECT * FROM Heroes')).toEqual([])
+    expect(db.exec('SELECT * FROM Abilities')).toEqual([])
+    db.close()
+  })
+
+  it('rejects unmapped entries without persisting schema or data changes', () => {
     const db = new SQL.Database()
     db.run(
       'CREATE TABLE Heroes (hero_id INTEGER PRIMARY KEY,name TEXT,windrun_id INTEGER); CREATE TABLE Abilities (ability_id INTEGER PRIMARY KEY,name TEXT); CREATE TABLE Metadata (key TEXT PRIMARY KEY,value TEXT);',

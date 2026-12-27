@@ -1,5 +1,5 @@
 // Pool-wide supply is independent of role scoring and of a player's picks.
-// Reviewed against the bundled Windrun 7.41f roster, Valve's base ability
+// Reviewed against the Windrun roster through 7.42, Valve's base ability
 // descriptions (dota2.com/datafeed/herodata), and older classifier labels.
 // Classify the card's native function and granted sub-abilities. Talent,
 // Shard, Scepter, and draft-partner synergies do not add categories.
@@ -65,6 +65,10 @@ const tagsByAbility: Readonly<Record<string, readonly PoolCategory[]>> = {
   beastmaster_summon_raptor: ['control'],
   beastmaster_summon_razorback: [],
   beastmaster_wild_axes: ['spellAoe'],
+  bex_cosmic_horrors: ['control', 'spellAoe'],
+  bex_eldritch_grasp: ['control', 'spellAoe'],
+  bex_howling_mass: ['control', 'spellAoe'],
+  bex_shriek: ['spellAoe'],
   bloodseeker_blood_bath: ['spellAoe'],
   bloodseeker_bloodrage: ['physicalCarry'],
   bloodseeker_rupture: [],
@@ -331,6 +335,7 @@ const tagsByAbility: Readonly<Record<string, readonly PoolCategory[]>> = {
   ogre_magi_bloodlust: ['physicalCarry'],
   ogre_magi_fireblast: ['control'],
   ogre_magi_ignite: ['spellAoe'],
+  ogre_magi_multicast: [],
   omniknight_guardian_angel: [],
   omniknight_hammer_of_purity: [],
   omniknight_martyr: [],
