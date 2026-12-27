@@ -157,7 +157,10 @@ async function checkHeatmap(page: Page): Promise<void> {
   }
 }
 
-async function checkBadgeColors(page: Page): Promise<Record<string, string>> {
+async function checkBadgeColors(
+  page: Page,
+  pickedUltimate?: string,
+): Promise<Record<string, string>> {
   const colors: Record<string, string> = {}
   for (const [title, selector] of [
     ['本场终极技能', '.ability-hotspot'],
@@ -170,8 +173,11 @@ async function checkBadgeColors(page: Page): Promise<Record<string, string>> {
         .locator(selector)
         .and(page.getByLabel(name, { exact: true }))
         .locator('.formula-priority-badge')
-      // Already picked abilities have no pool badge, while their table row remains.
-      if ((await badge.count()) === 0 && (await row.innerText()).includes('已选')) continue
+      // Only the picked ability loses its pool badge. Picked models retain theirs.
+      if (selector === '.ability-hotspot' && name === pickedUltimate) {
+        await expect(badge).toHaveCount(0)
+        continue
+      }
       await expect(badge).toHaveCount(1)
       const value = row.locator('.pool-priority-value')
       const color = await value.evaluate((cell) => getComputedStyle(cell).backgroundColor)
@@ -474,18 +480,15 @@ test('overlay shows full match GGXGG distributions and numbers without hovering'
       heroModels: payload.heroModels.map((model, i) => ({ ...model, isPicked: i === 0 })),
     }
     await sendPayload(rescan)
-    await checkHeatmap(page)
-    const rescannedBadgeColors = await checkBadgeColors(page)
-    for (const [name, color] of Object.entries(rescannedBadgeColors)) {
-      expect(color, `Rescanning must preserve the full-match scale for ${name}`).toBe(
-        initialBadgeColors[name],
-      )
-    }
-    const pickedUltimate = page
-      .getByRole('table', { name: '本场终极技能', exact: true })
-      .locator('tbody tr')
-      .filter({ hasText: '回光返照' })
-    await expect(pickedUltimate).toContainText('已选')
+    // Heatmap values are unchanged by this IPC update. Wait for the new picks
+    // before reading the badges so the checks cannot straddle two scans.
+    const pickedUltimate = '回光返照'
+    await expect(
+      page
+        .getByRole('table', { name: '本场终极技能', exact: true })
+        .locator('tbody tr')
+        .filter({ hasText: pickedUltimate }),
+    ).toContainText('已选')
     await expect(
       page
         .getByRole('table', { name: '本场英雄模型', exact: true })
@@ -493,6 +496,13 @@ test('overlay shows full match GGXGG distributions and numbers without hovering'
         .filter({ hasText: '亚巴顿' }),
     ).toContainText('已选')
     await expect(page.locator('.formula-priority-badge')).toHaveCount(26)
+    await checkHeatmap(page)
+    const rescannedBadgeColors = await checkBadgeColors(page, pickedUltimate)
+    for (const [name, color] of Object.entries(rescannedBadgeColors)) {
+      expect(color, `Rescanning must preserve the full-match scale for ${name}`).toBe(
+        initialBadgeColors[name],
+      )
+    }
     await page.screenshot({ path: resolve('test-results/overlay-priority-rescan.png') })
 
     // Resolved empty categories, unknown slots, fallback averages and reset have
@@ -523,6 +533,7 @@ test('overlay shows full match GGXGG distributions and numbers without hovering'
     await sendPayload(rescan)
 
     // Both tables can be collapsed and reopened independently.
+    await expect(page.locator('.pool-priority-panel')).toHaveCount(2)
     for (const panel of await page.locator('.pool-priority-panel').all()) {
       await panel.locator('summary').click()
       await expect(panel.locator('table')).toBeHidden()
