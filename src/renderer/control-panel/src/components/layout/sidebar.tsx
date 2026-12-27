@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Swords,
   BarChart3,
+  Trophy,
   Download,
   Radio,
   Settings2,
@@ -34,6 +35,7 @@ const navItems: Array<{
   { id: 'dashboard', icon: LayoutDashboard, labelKey: 'nav.dashboard' },
   { id: 'abilities', icon: Swords, labelKey: 'nav.abilities' },
   { id: 'heroes', icon: BarChart3, labelKey: 'nav.heroes' },
+  { id: 'ranking', icon: Trophy, labelKey: 'nav.ranking' },
   { id: 'scraping', icon: Download, labelKey: 'nav.scraping' },
   { id: 'streaming', icon: Radio, labelKey: 'nav.streaming' },
   { id: 'settings', icon: Settings2, labelKey: 'nav.settings' },
@@ -75,7 +77,10 @@ export function Sidebar({ activePage, onNavigate }: SidebarProps) {
 
       <Separator />
 
-      <nav aria-label={t('nav.sidebar')} className="flex-1 space-y-1 px-2 py-2">
+      <nav
+        aria-label={t('nav.sidebar')}
+        className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-2"
+      >
         {navItems.map((item) => {
           if (item.devOnly && isPackaged) return null
           const Icon = item.icon
@@ -89,7 +94,7 @@ export function Sidebar({ activePage, onNavigate }: SidebarProps) {
                   className={cn(
                     'flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                     isActive
-                      ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                      ? 'bg-brand-purple/10 text-brand-purple dark:bg-brand-purple/30 dark:text-purple-200'
                       : 'text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
                   )}
                 >

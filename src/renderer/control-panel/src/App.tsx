@@ -10,6 +10,7 @@ import { useNavigation } from '@/hooks/use-navigation'
 import { DashboardPage } from '@/pages/dashboard-page'
 import { AbilitiesPage } from '@/pages/abilities-page'
 import { HeroesPage } from '@/pages/heroes-page'
+import { RankingPage } from '@/pages/ranking-page'
 import { ScrapingPage } from '@/pages/scraping-page'
 import { StreamingPage } from '@/pages/streaming-page'
 import { SettingsPage } from '@/pages/settings-page'
@@ -35,6 +36,7 @@ const pages: Record<PageId, React.ComponentType<PageProps>> = {
   dashboard: DashboardPage,
   abilities: AbilitiesPage,
   heroes: HeroesPage,
+  ranking: RankingPage,
   scraping: ScrapingPage,
   streaming: StreamingPage,
   settings: SettingsPage,

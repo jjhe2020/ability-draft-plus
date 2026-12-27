@@ -78,6 +78,25 @@
     "filterPlaceholder": "I-filter ang mga hero...",
     "noResults": "Walang nahanap na hero."
   },
+  "ranking": {
+    "all": "Lahat",
+    "ability": "Karaniwan",
+    "ultimate": "Ultimate",
+    "hero": "Hero",
+    "search": "Hanapin ang ability o hero",
+    "rank": "Ranggo",
+    "item": "Ability / Hero",
+    "priority": "Mungkahing pili",
+    "pickRate": "Avg. na pili",
+    "hint": "Unahin ang mas mababa",
+    "explanation": "Ginagamit ng buong listahan ang naka-save na formula ng GGXGG. Nananatili ang ranggo kahit i-filter. Timbang ng panalo {{win}}, timbang ng pagpili {{pick}}. Hiwalay ang update ng win rate sa mataas na antas. Gitling ang tanda kapag walang datos.",
+    "standard": "Karaniwang puntos ang gamit ng overlay. Ang ranggo ay ayon sa naka-save na formula ng GGXGG.",
+    "noData": "I-update ang datos ng Windrun para makalkula ang prayoridad.",
+    "loadError": "Hindi ma-load ang ranggo.",
+    "formulaError": "Hindi makalkula ang prayoridad. Suriin ang formula sa Mga Setting.",
+    "clear": "I-reset ang mga filter",
+    "results": "Ipinapakita ang {{shown}} / {{total}}"
+  },
   "scraping": {
     "title": "Data",
     "description": "Pumili ng JSON file na na-download mula sa Windrun para i-update ang pangkalahatang stats ng mga ability at hero.",

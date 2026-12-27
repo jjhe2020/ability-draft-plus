@@ -4,6 +4,7 @@ export const PAGE_IDS = [
   'dashboard',
   'abilities',
   'heroes',
+  'ranking',
   'scraping',
   'streaming',
   'settings',

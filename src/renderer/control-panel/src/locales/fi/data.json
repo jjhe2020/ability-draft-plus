@@ -78,6 +78,25 @@
     "filterPlaceholder": "Suodata sankareita...",
     "noResults": "Sankareita ei löytynyt."
   },
+  "ranking": {
+    "all": "Kaikki",
+    "ability": "Perustaito",
+    "ultimate": "Ultimate",
+    "hero": "Sankari",
+    "search": "Hae taitoa tai sankaria",
+    "rank": "Sija",
+    "item": "Taito / Sankari",
+    "priority": "Suositus",
+    "pickRate": "Keskivalinta",
+    "hint": "Pienin arvo valitaan ensin",
+    "explanation": "Tallennettu GGXGG-kaava laskee sijat koko valikoimasta. Suodatus säilyttää sijat. Voittojen paino {{win}}, valintojen paino {{pick}}. Korkean tason voittoprosentti päivittyy erikseen. Viiva tarkoittaa puuttuvaa tietoa.",
+    "standard": "Peittokuva käyttää vakioarviota. Lista käyttää tallennettua GGXGG-kaavaa.",
+    "noData": "Päivitä Windrun-tiedot valintajärjestyksen laskemiseksi.",
+    "loadError": "Listan lataaminen epäonnistui.",
+    "formulaError": "Laskenta epäonnistui. Tarkista kaava asetuksista.",
+    "clear": "Tyhjennä suodattimet",
+    "results": "Näytetään {{shown}} / {{total}}"
+  },
   "scraping": {
     "title": "Data",
     "description": "Päivitä kykyjen ja sankarien kokonaistilastot valitsemalla Windrunista ladattu JSON-tiedosto.",

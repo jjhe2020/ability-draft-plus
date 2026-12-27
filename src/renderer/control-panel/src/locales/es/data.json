@@ -78,6 +78,25 @@
     "filterPlaceholder": "Filtrar héroes...",
     "noResults": "No se encontraron héroes."
   },
+  "ranking": {
+    "all": "Todo",
+    "ability": "Básica",
+    "ultimate": "Definitiva",
+    "hero": "Héroe",
+    "search": "Buscar habilidad o héroe",
+    "rank": "Puesto",
+    "item": "Habilidad / Héroe",
+    "priority": "Selección rec.",
+    "pickRate": "Selección media",
+    "hint": "Menor valor, mayor prioridad",
+    "explanation": "La fórmula GGXGG guardada clasifica el conjunto completo. Los filtros conservan los puestos. Peso de victoria {{win}}, peso de selección {{pick}}. La tasa en nivel alto se actualiza aparte. Un guion indica falta de datos.",
+    "standard": "La superposición usa la puntuación estándar. La clasificación mantiene la fórmula GGXGG guardada.",
+    "noData": "Actualiza los datos de Windrun para calcular las prioridades.",
+    "loadError": "No se pudo cargar la clasificación.",
+    "formulaError": "No se pudo calcular la prioridad. Revisa la fórmula en Ajustes.",
+    "clear": "Restablecer filtros",
+    "results": "Se muestran {{shown}} / {{total}}"
+  },
   "scraping": {
     "title": "Datos",
     "description": "Selecciona un archivo JSON descargado de Windrun para actualizar las estadísticas generales de habilidades y héroes.",

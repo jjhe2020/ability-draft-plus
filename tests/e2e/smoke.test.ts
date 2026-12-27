@@ -24,6 +24,7 @@ const test = base.extend<{ isolatedApp: ElectronApplication }>({
         [
           "const { app, BrowserWindow } = require('electron');",
           `app.setPath('userData', ${JSON.stringify(profile)});`,
+          "app.on('browser-window-created', (_, win) => win.webContents.setBackgroundThrottling(false));",
           'BrowserWindow.prototype.show = function () {};',
           'BrowserWindow.prototype.showInactive = function () {};',
           `require(${JSON.stringify(resolve(__dirname, '../../out/main/index.js'))});`,
@@ -61,18 +62,16 @@ test('app launches and shows control panel', async ({ isolatedApp: app }) => {
   expect(title).toContain('Ability Draft Plus')
 })
 
-test('dashboard imports new Windrun skills and shows their Chinese names', async ({
-  isolatedApp: app,
-}) => {
+async function importDraftSample(app: ElectronApplication) {
   const panel = await app.firstWindow()
   const directory = await app.evaluate(({ app }) => app.getPath('userData'))
   const file = join(directory, 'abilities (1).json')
-  const abilityStats = [5441, 1968, -150, -84].map((abilityId) => ({
+  const abilityStats = [5441, 1968, -150, -84].map((abilityId, index) => ({
     abilityId,
     numPicks: 100,
-    wins: 50,
-    avgPickPosition: 12,
-    winrate: 0.5,
+    wins: 50 + index,
+    avgPickPosition: [28, 4, 20, 12][index],
+    winrate: (50 + index) / 100,
     pickRate: 0.8,
   }))
   await writeFile(
@@ -88,11 +87,73 @@ test('dashboard imports new Windrun skills and shows their Chinese names', async
   }, file)
   await panel.getByRole('button', { name: '导入 Windrun JSON' }).click()
   await expect(panel.getByText('已更新 2 个技能和 2 个英雄的整体统计。')).toBeVisible()
+  return panel
+}
+
+test('dashboard imports new Windrun skills and shows their Chinese names', async ({
+  isolatedApp: app,
+}) => {
+  const panel = await importDraftSample(app)
   await panel.getByRole('button', { name: '技能', exact: true }).click()
   await panel.getByPlaceholder('筛选技能...').fill('寰宇魔物')
   await expect(panel.getByRole('row').filter({ hasText: '寰宇魔物' })).toContainText('贝格至友')
   await panel.getByPlaceholder('筛选技能...').fill('多重施法')
   await expect(panel.getByRole('row').filter({ hasText: '多重施法' })).toContainText('食人魔魔法师')
+})
+
+test('GGXGG ranks the imported pool, retains ranks under filters and shares edited tags', async ({
+  isolatedApp: app,
+}) => {
+  const panel = await importDraftSample(app)
+  // The saved formula reverses the four average picks about their mean of 16.
+  await panel.evaluate(() =>
+    window.electronApi.invoke('settings:set', {
+      abilityPriority: { mode: 'custom', formula: '-avgPick', winWeight: -1, pickWeight: 10 },
+    }),
+  )
+  const nav = panel.getByRole('navigation')
+  const open = nav.getByRole('button', { name: 'GGXGG 榜单', exact: true })
+  await open.click()
+  await expect(open).toHaveAttribute('aria-current', 'page')
+  const board = panel.getByRole('region', { name: 'GGXGG 榜单' })
+  const button = (name: string) => board.getByRole('button', { name, exact: true })
+  const rows = board.locator('tbody tr')
+  const ranks = rows.locator('td:first-child')
+  await expect(rows.locator('th')).toHaveText([/多重施法/, /贝格至友/, /食人魔魔法师/, /寰宇魔物/])
+  await expect(rows.locator('td:nth-child(3)')).toHaveText(['4.00', '12.00', '20.00', '28.00'])
+  await expect(rows.first().locator('td')).toHaveText(['1', '4.00', '50.0%', '—', '28.00'])
+  await expect(rows.last().locator('[data-slot="badge"]')).toHaveText(['控', 'A'])
+  await expect
+    .poll(() =>
+      rows
+        .locator('img')
+        .evaluateAll(
+          (icons) => icons.filter((icon) => (icon as HTMLImageElement).naturalWidth > 0).length,
+        ),
+    )
+    .toBe(4)
+  await button('英雄').click()
+  await expect(ranks).toHaveText(['2', '3'])
+  await button('胜率').click()
+  await expect(ranks).toHaveText(['3', '2'])
+  await button('全部').click()
+  await button('控制').click()
+  await expect(ranks).toHaveText(['4'])
+  await button('编辑寰宇魔物的分类').click()
+  const dialog = panel.getByRole('dialog')
+  await dialog.getByRole('button', { name: '清空分类' }).click()
+  await dialog.getByRole('checkbox', { name: '物理后期' }).check()
+  await dialog.getByRole('button', { name: '保存', exact: true }).click()
+  await expect(board.getByText('没有结果。')).toBeVisible()
+  await button('物理后期').click()
+  await expect(ranks).toHaveText(['4'])
+  await expect(rows.locator('[data-slot="badge"]')).toHaveText(['后'])
+  await button('重置筛选').click()
+  await board.getByRole('searchbox').fill('Multicast')
+  await expect(ranks).toHaveText(['1'])
+  await nav.getByRole('button', { name: '技能', exact: true }).click()
+  await panel.getByPlaceholder('筛选技能...').fill('寰宇魔物')
+  await expect(panel.getByRole('button', { name: '编辑寰宇魔物的分类' })).toContainText('后')
 })
 
 test('stream server serves the board and SSE endpoint', async ({ isolatedApp: app }) => {

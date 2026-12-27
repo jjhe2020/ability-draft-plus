@@ -78,6 +78,25 @@
     "filterPlaceholder": "Filter heroes...",
     "noResults": "No heroes found."
   },
+  "ranking": {
+    "all": "All",
+    "ability": "Basic",
+    "ultimate": "Ultimate",
+    "hero": "Hero",
+    "search": "Search abilities or heroes",
+    "rank": "Rank",
+    "item": "Ability / Hero",
+    "priority": "Rec. pick",
+    "pickRate": "Avg. pick",
+    "hint": "Lower picks go first",
+    "explanation": "The saved GGXGG formula ranks the full pool. Filters keep overall ranks. Win weight {{win}}, pick weight {{pick}}. High-skill win rates update separately. A dash means no data.",
+    "standard": "The overlay uses standard scoring. This ranking still uses your saved GGXGG formula.",
+    "noData": "Update Windrun data to calculate pick priorities.",
+    "loadError": "Could not load the ranking.",
+    "formulaError": "Check your pick formula in Settings. The ranking could not be calculated.",
+    "clear": "Reset filters",
+    "results": "Showing {{shown}} / {{total}}"
+  },
   "scraping": {
     "title": "Data",
     "description": "Select a JSON file downloaded from Windrun to update overall ability and hero statistics.",

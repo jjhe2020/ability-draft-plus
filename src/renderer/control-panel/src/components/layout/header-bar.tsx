@@ -18,6 +18,7 @@ const pageTitleKeys: Record<PageId, { ns: string; key: string }> = {
   dashboard: { ns: 'dashboard', key: 'title' },
   abilities: { ns: 'data', key: 'abilities.title' },
   heroes: { ns: 'data', key: 'heroes.title' },
+  ranking: { ns: 'common', key: 'nav.ranking' },
   scraping: { ns: 'data', key: 'scraping.title' },
   streaming: { ns: 'streaming', key: 'title' },
   settings: { ns: 'settings', key: 'title' },

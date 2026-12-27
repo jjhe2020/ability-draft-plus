@@ -78,6 +78,25 @@
     "filterPlaceholder": "筛选英雄...",
     "noResults": "未找到英雄。"
   },
+  "ranking": {
+    "all": "全部",
+    "ability": "普通技能",
+    "ultimate": "终极技能",
+    "hero": "英雄",
+    "search": "搜索技能或英雄",
+    "rank": "总榜",
+    "item": "技能 / 英雄",
+    "priority": "推荐选位",
+    "pickRate": "平均选位",
+    "hint": "选位越小越优先",
+    "explanation": "总榜按已保存的 GGXGG 公式计算，筛选保留原名次。胜率系数 {{win}}，选位系数 {{pick}}。高分段胜率独立更新，缺失时显示 —。",
+    "standard": "覆盖层使用综合评分，榜单仍按已保存的 GGXGG 公式计算。",
+    "noData": "暂无可计算的选位，请先更新 Windrun 数据。",
+    "loadError": "无法加载榜单。",
+    "formulaError": "无法计算推荐选位，请检查设置中的选位公式。",
+    "clear": "重置筛选",
+    "results": "显示 {{shown}} / {{total}} 条"
+  },
   "scraping": {
     "title": "数据",
     "description": "选择从 Windrun 下载的 JSON 文件，更新技能和英雄的整体统计。",

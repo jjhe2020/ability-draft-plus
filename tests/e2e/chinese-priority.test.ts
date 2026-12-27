@@ -3,6 +3,7 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve, join, dirname, basename } from 'node:path'
 import initSqlJs from 'sql.js'
+import { calculateAbilityPriorities } from '../../src/shared/ability-priority'
 
 test('Chinese skill names and editable formula persist through real Electron IPC', async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ability-draft-plus-priority-'))
@@ -28,6 +29,8 @@ test('Chinese skill names and editable formula persist through real Electron IPC
     [
       "const { app, BrowserWindow } = require('electron');",
       `app.setPath('userData', ${JSON.stringify(profile)});`,
+      // Keep animation frames running at normal speed in the hidden test window.
+      "app.on('browser-window-created', (_, win) => win.webContents.setBackgroundThrottling(false));",
       'BrowserWindow.prototype.show = function () {};',
       'BrowserWindow.prototype.showInactive = function () {};',
       `require(${JSON.stringify(resolve('out/main/index.js'))});`,
@@ -71,6 +74,14 @@ test('Chinese skill names and editable formula persist through real Electron IPC
     const reopened = await app.firstWindow()
     await reopened.getByRole('button', { name: '设置', exact: true }).click()
     await expect(reopened.getByLabel('胜率系数', { exact: true })).toHaveValue('-2')
+    await reopened.getByRole('button', { name: 'GGXGG 榜单', exact: true }).click()
+    const ranking = reopened.getByRole('table', { name: 'GGXGG 榜单' })
+    const aftershock = ranking.locator('tbody tr').filter({ hasText: '余震' })
+    const expected = calculateAbilityPriorities(population, stored.abilityPriority)
+    await expect(aftershock.locator('td:nth-child(3)')).toHaveText(
+      expected.priorities.get('earthshaker_aftershock')!.toFixed(2),
+    )
+    await expect(aftershock.locator('[data-slot="badge"]')).toHaveText(['后', 'A'])
     await reopened.getByRole('button', { name: '技能', exact: true }).click()
     await expect(reopened.getByRole('columnheader', { name: '技能', exact: true })).toBeVisible()
     await expect(reopened.getByRole('columnheader', { name: 'Hero', exact: true })).toHaveCount(0)
