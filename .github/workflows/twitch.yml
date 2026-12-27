@@ -9,6 +9,7 @@ on:
       - 'src/core/stream/**'
       - 'src/core/domain/twitch-projection.ts'
       - 'resources/model/class_names.json'
+      - 'resources/data/ability_tags.json'
       - 'resources/data/hero_meta.json'
       - '.github/workflows/twitch.yml'
   pull_request:
@@ -16,6 +17,8 @@ on:
     paths:
       - 'twitch/**'
       - 'src/shared/**'
+      - 'resources/data/ability_tags.json'
+      - 'resources/data/hero_meta.json'
 
 jobs:
   ebs:

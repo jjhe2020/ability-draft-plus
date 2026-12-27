@@ -28,6 +28,19 @@ describe.skipIf(!built)('built catalog covers the app data', () => {
     expect(missing).toEqual([])
   })
 
+  it('retains draftable 7.42 abilities even when absent from classifier labels', () => {
+    expect(catalog.heroes.bex.abilities).toEqual(
+      expect.arrayContaining([
+        'bex_cosmic_horrors',
+        'bex_eldritch_grasp',
+        'bex_shriek',
+        'bex_howling_mass',
+      ]),
+    )
+    expect(catalog.heroes.ogre_magi.abilities).toContain('ogre_magi_multicast')
+    expect(catalog.aliases.windrunToCdn.bex).toBe('bex')
+  })
+
   it('aliases every Windrun hero name to an existing hero', () => {
     const unresolved = Object.keys(heroMeta).filter(
       (n) => !allowed.heroes[n] && !catalog.heroes[catalog.aliases.windrunToCdn[n]],

@@ -55,6 +55,7 @@ function readJson(path) {
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   const classNames = readJson(resolve(REPO_ROOT, 'resources/model/class_names.json'))
+  const abilityTags = readJson(resolve(REPO_ROOT, 'resources/data/ability_tags.json'))
   const heroMeta = readJson(resolve(REPO_ROOT, 'resources/data/hero_meta.json'))
   const allowedMissing = readJson(resolve(__dirname, 'allowed-missing.json'))
 
@@ -68,8 +69,11 @@ async function main() {
     ;[sources, commit] = await Promise.all([fetchSources(args.ref), resolveCommit(args.ref)])
   }
 
+  // An imported Windrun roster can include draftable skills before the
+  // classifier has been retrained. Keep its label indices untouched.
+  const labels = Array.isArray(classNames) ? classNames : Object.keys(classNames)
   const { catalog, report } = buildCatalog({
-    classNames: Array.isArray(classNames) ? classNames : Object.keys(classNames),
+    classNames: [...new Set([...labels, ...Object.keys(abilityTags.abilities)])],
     windrunHeroNames: Object.keys(heroMeta),
     abilities: sources.abilities,
     heroAbilities: sources.hero_abilities,

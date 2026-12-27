@@ -213,6 +213,26 @@
    "tank_talents"
   ]
  },
+ "bex": {
+  "attackType": "Ranged",
+  "primaryAttr": "int",
+  "baseStr": 20,
+  "baseAgi": 18,
+  "baseInt": 26,
+  "strGain": 2.4,
+  "agiGain": 2.2,
+  "intGain": 3.6,
+  "attackRange": 600,
+  "attackRate": 1.7,
+  "projectileSpeed": 900,
+  "moveSpeed": 295,
+  "baseArmor": -1,
+  "baseHealth": 200,
+  "baseMana": 75,
+  "baseAttackMin": 21,
+  "baseAttackMax": 25,
+  "tags": []
+ },
  "bloodseeker": {
   "attackType": "Melee",
   "primaryAttr": "agi",

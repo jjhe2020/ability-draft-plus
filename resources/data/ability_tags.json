@@ -321,6 +321,38 @@
     "waveclear"
    ]
   },
+  "bex_cosmic_horrors": {
+   "tags": [
+    "aoe",
+    "hard_cc",
+    "nuke",
+    "setup_cc",
+    "summon"
+   ]
+  },
+  "bex_eldritch_grasp": {
+   "tags": [
+    "aoe",
+    "setup_cc",
+    "soft_cc"
+   ]
+  },
+  "bex_howling_mass": {
+   "tags": [
+    "aoe",
+    "hard_cc",
+    "mobility",
+    "teamfight_ult"
+   ]
+  },
+  "bex_shriek": {
+   "tags": [
+    "aoe",
+    "channeled",
+    "nuke",
+    "waveclear"
+   ]
+  },
   "bloodseeker_blood_bath": {
    "tags": [
     "aoe",
@@ -2205,6 +2237,11 @@
     "aoe",
     "nuke",
     "soft_cc"
+   ]
+  },
+  "ogre_magi_multicast": {
+   "tags": [
+    "passive_value"
    ]
   },
   "omniknight_guardian_angel": {

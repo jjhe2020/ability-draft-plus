@@ -273,7 +273,7 @@ export function buildWindrunAliases(windrunNames, cdnNames, overrides = WINDRUN_
 
 /**
  * Assemble the full catalog.
- * @param input.classNames app ability class names (resources/model/class_names.json)
+ * @param input.classNames ability names from the classifier and the desktop draft roster
  * @param input.windrunHeroNames hero_meta.json keys
  */
 export function buildCatalog(input) {
